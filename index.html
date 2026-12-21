@@ -1,0 +1,3226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#F2EFE9" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Vero" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<link rel="apple-touch-icon" href="/icon.svg" />
+<title>Vero · Rotina Animal-Based</title>
+<style>
+  :root {
+    --bg: #F2EFE9;
+    --card: #FFFFFF;
+    --card-soft: #F7F4EE;
+    --ink: #141210;
+    --ink-2: #524B44;
+    --ink-3: #7A7168;
+    --line: #E2DBD2;
+    --line-strong: #C9BFB3;
+    --accent: #8F1D14;
+    --accent-soft: #FCECEB;
+    --prot: #9E1F16;
+    --prot-bg: #FDECEB;
+    --fat: #9A5B06;
+    --fat-bg: #FDF3E1;
+    --carb: #245B35;
+    --carb-bg: #E6F4EA;
+    --ok: #1E6B3A;
+    --danger: #B42318;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: var(--bg);
+    font-family: var(--font-sans);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.4;
+    min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* Full-screen Mobile App Shell (centered cleanly on desktop) */
+  .app-shell {
+    width: 100%;
+    max-width: 460px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    background: var(--bg);
+    position: relative;
+  }
+
+  @media (min-width: 520px) {
+    body { background: #E6E0D7; }
+    .app-shell {
+      min-height: 100dvh;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+  }
+
+  .screen-scroll {
+    padding: calc(14px + var(--safe-top)) 16px calc(112px + var(--safe-bottom));
+  }
+
+  /* iOS Large Header */
+  .ios-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+  .ios-date {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ios-title {
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .date-nav-btn {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-2);
+    width: 22px;
+    height: 22px;
+    border-radius: 99px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .avatar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 5px 10px 5px 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .avatar-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 99px;
+    background: var(--accent);
+    color: #FFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+  .card-dark {
+    background: #181513;
+    color: #FFFFFF;
+    border-color: #2A2522;
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 15px 4px 8px;
+  }
+
+  /* Empty States */
+  .empty-box {
+    background: var(--card);
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 20px;
+    padding: 22px 16px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .empty-title { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .empty-sub { font-size: 12.5px; color: var(--ink-2); margin-bottom: 14px; }
+
+  /* Progress Bars */
+  .track {
+    height: 7px;
+    background: #EAE4DC;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .fill-p { height: 100%; background: var(--prot); border-radius: 99px; transition: width 0.25s ease; }
+  .fill-g { height: 100%; background: #C2740A; border-radius: 99px; transition: width 0.25s ease; }
+  .fill-c { height: 100%; background: var(--carb); border-radius: 99px; transition: width 0.25s ease; }
+  .fill-ink { height: 100%; background: var(--ink); border-radius: 99px; transition: width 0.25s ease; }
+
+  .macro-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .macro-col { display: flex; flex-direction: column; gap: 4px; }
+  .macro-lbl { font-size: 10.5px; font-weight: 700; color: var(--ink-2); display: flex; justify-content: space-between; align-items: baseline; }
+  .macro-num { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink); }
+
+  /* Pill Badges */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pill-est { background: var(--fat-bg); color: var(--fat); }
+  .pill-exact { background: var(--carb-bg); color: var(--carb); }
+  .pill-soft { background: var(--card-soft); color: var(--ink-2); border: 1px solid var(--line); }
+  .pill-wine { background: var(--accent-soft); color: var(--accent); }
+
+  /* Learned Quick Action Banner */
+  .learn-card {
+    background: var(--card);
+    border: 1.5px solid #DEC8C5;
+    border-radius: 18px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #FFF; }
+  .btn-dark { background: var(--ink); color: #FFF; }
+  .btn-soft { background: var(--card-soft); color: var(--ink); border: 1px solid var(--line-strong); }
+  .btn-wine-soft { background: var(--accent-soft); color: var(--accent); border: 1px solid #EBCBC8; }
+  .btn-green { background: var(--ok); color: #FFF; }
+  .btn-danger-soft { background: #FDECEC; color: var(--danger); border: 1px solid #F3C4C2; }
+  .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; }
+  .btn-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .btn-icon.active { background: var(--ink); color: #FFF; border-color: var(--ink); }
+
+  /* Segmented Control */
+  .seg {
+    display: flex;
+    background: #E5DFD6;
+    padding: 3px;
+    border-radius: 12px;
+    gap: 2px;
+  }
+  .seg button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 7px 6px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .seg button.active { background: #FFFFFF; color: var(--ink); }
+
+  /* Lists & Rows */
+  .meal-row {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 13px 14px;
+    margin-bottom: 9px;
+    cursor: pointer;
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+  }
+  .meal-row:active { background: #FAF8F5; }
+  .meal-thumb {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+    background: var(--card-soft);
+  }
+
+  .list-group {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 15px;
+    border-top: 1px solid var(--line);
+  }
+  .list-item:first-child { border-top: none; }
+  .list-item.clickable { cursor: pointer; }
+  .list-item.clickable:active { background: #FAF8F5; }
+
+  .chk {
+    width: 22px;
+    height: 22px;
+    border-radius: 99px;
+    border: 2px solid var(--line-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFF;
+  }
+  .chk.on { background: var(--ok); border-color: var(--ok); }
+
+  /* Form Inputs (16px avoids iOS Safari auto-zoom on focus!) */
+  .ios-input, .ios-select {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--card-soft);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+    appearance: none;
+  }
+  .ios-input:focus, .ios-select:focus { outline: none; border-color: var(--accent); background: #FFF; }
+  .field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin-bottom: 5px;
+  }
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+
+  /* Visual Progress Compare */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .evo-photo-card {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #221D1A;
+    aspect-ratio: 4 / 5;
+    cursor: pointer;
+  }
+  .evo-photo-card.placeholder {
+    background: var(--card-soft);
+    border: 1.5px dashed var(--line-strong);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--ink-2);
+    text-align: center;
+    padding: 12px;
+  }
+  .evo-photo-visual {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: filter 0.2s ease;
+  }
+  .evo-photo-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .is-private .evo-photo-visual { filter: blur(18px) brightness(0.72); transform: scale(1.1); }
+  .evo-top-tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(20, 18, 16, 0.75);
+    color: #FFF;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 99px;
+    backdrop-filter: blur(6px);
+  }
+  .evo-bottom-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 22px 9px 8px;
+    background: linear-gradient(to top, rgba(16, 13, 11, 0.88), rgba(16, 13, 11, 0));
+    color: #FFF;
+  }
+  .evo-weight { font-family: var(--font-mono); font-size: 13px; font-weight: 800; line-height: 1.1; }
+  .evo-date { font-size: 10.5px; color: rgba(255, 255, 255, 0.84); }
+  .privacy-pill {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .privacy-pill span {
+    background: rgba(20, 18, 16, 0.78);
+    color: #FFF;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .photo-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-top: 10px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .photo-strip::-webkit-scrollbar { display: none; }
+  .strip-thumb { width: 68px; flex-shrink: 0; cursor: pointer; text-align: center; }
+  .strip-box {
+    width: 68px;
+    height: 78px;
+    border-radius: 13px;
+    overflow: hidden;
+    border: 1.5px solid var(--line);
+    background: #241F1C;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .strip-box.add-tile {
+    background: var(--card-soft);
+    border: 1.5px dashed var(--line-strong);
+    color: var(--accent);
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .strip-box.selected { border-color: var(--accent); }
+  .strip-cap { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--ink-2); margin-top: 4px; }
+
+  .capture-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+  .capture-tile {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 13px 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .capture-tile:active { background: #FAF8F5; }
+  .capture-icon { width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
+
+  .mini-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: var(--card-soft);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .mini-badge.scale { background: #EEF2EC; border-color: #C9D8C5; color: #245B35; }
+  .mini-badge.body { background: var(--accent-soft); border-color: #EBCBC8; color: var(--accent); }
+
+  /* Quick Food Catalog Chips */
+  .catalog-list {
+    max-height: 176px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    margin-top: 8px;
+  }
+  .catalog-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-top: 1px solid var(--line);
+    cursor: pointer;
+    gap: 8px;
+  }
+  .catalog-item:first-child { border-top: none; }
+  .catalog-item:active { background: var(--card-soft); }
+
+  /* Photo Drop / Camera Box in Sheet */
+  .photo-drop {
+    border: 1.5px dashed var(--line-strong);
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .photo-preview-wrap {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    margin-bottom: 12px;
+    background: #141210;
+  }
+  .photo-preview-wrap img { width: 100%; max-height: 210px; object-fit: cover; display: block; }
+
+  /* FLOATING FIXED BOTTOM NAVBAR */
+  .dock-wrap {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 28px);
+    max-width: 432px;
+    bottom: calc(14px + var(--safe-bottom));
+    z-index: 40;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .floating-nav {
+    pointer-events: auto;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(20, 18, 16, 0.14);
+    border-radius: 30px;
+    padding: 5px;
+    box-shadow: 0 10px 28px rgba(20, 18, 16, 0.14);
+  }
+
+  .dock-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 7px 2px;
+    border-radius: 24px;
+    font-size: 10.5px;
+    font-weight: 700;
+    transition: background 0.15s, color 0.15s;
+  }
+  .dock-tab.active { background: var(--ink); color: #FFFFFF; }
+
+  .fab-capture {
+    pointer-events: auto;
+    width: 56px;
+    height: 56px;
+    border-radius: 99px;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 10px 24px rgba(143, 29, 20, 0.36);
+  }
+  .fab-capture:active { transform: scale(0.94); }
+
+  /* Native iOS Bottom Sheet Overlay */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 18, 16, 0.48);
+    z-index: 60;
+    display: none;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .sheet-backdrop.open { display: flex; }
+
+  .sheet {
+    width: 100%;
+    max-width: 460px;
+    background: var(--bg);
+    border-radius: 28px 28px 0 0;
+    padding: 10px 16px calc(22px + var(--safe-bottom));
+    max-height: 90dvh;
+    overflow-y: auto;
+    border-top: 1px solid rgba(255,255,255,0.6);
+  }
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--line-strong);
+    margin: 0 auto 12px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: calc(16px + var(--safe-top));
+    left: 50%;
+    transform: translateX(-50%);
+    background: #141210;
+    color: #FFFFFF;
+    padding: 9px 15px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    font-weight: 600;
+    z-index: 90;
+    display: none;
+    max-width: calc(100% - 32px);
+    text-align: center;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+  }
+  .toast.show { display: block; }
+
+  /* Onboarding Screen */
+  .onboard-wrap {
+    padding: calc(28px + var(--safe-top)) 18px calc(36px + var(--safe-bottom));
+  }
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 99px;
+    background: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div id="app-root"></div>
+</div>
+
+<!-- Floating Dock (hidden during onboarding) -->
+<div class="dock-wrap" id="dock-wrap" style="display:none;">
+  <nav class="floating-nav" id="dock"></nav>
+  <button class="fab-capture" onclick="openSheet('menu')" aria-label="Registrar pela câmera">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+      <circle cx="12" cy="13" r="4"/>
+    </svg>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Hidden File Inputs -->
+<input id="file-meal-cam" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoFile(event, 'meal')" />
+<input id="file-meal-gal" type="file" accept="image/*" style="display:none;" onchange="handlePhotoFile(event, 'meal')" />
+<input id="file-receipt-cam" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoFile(event, 'receipt')" />
+<input id="file-receipt-gal" type="file" accept="image/*" style="display:none;" onchange="handlePhotoFile(event, 'receipt')" />
+<input id="file-scale-cam" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoFile(event, 'scale')" />
+<input id="file-scale-gal" type="file" accept="image/*" style="display:none;" onchange="handlePhotoFile(event, 'scale')" />
+<input id="file-progress-cam" type="file" accept="image/*" capture="user" style="display:none;" onchange="handlePhotoFile(event, 'progress')" />
+<input id="file-progress-gal" type="file" accept="image/*" style="display:none;" onchange="handlePhotoFile(event, 'progress')" />
+<input id="file-import-json" type="file" accept="application/json" style="display:none;" onchange="handleImportJson(event)" />
+
+<!-- Bottom Sheet -->
+<div class="sheet-backdrop" id="sheet-backdrop" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" id="sheet-body"></div>
+</div>
+
+<script>
+/* =========================================================
+   VERO — PRODUCTION PWA (ZERO DUMMY DATA)
+   Persistence: localStorage (structured data) + IndexedDB (compressed photos)
+   ========================================================= */
+
+const STORAGE_KEY = 'vero_app_state_v1';
+const DB_NAME = 'vero_media_v1';
+const STORE_NAME = 'photos';
+
+const TABS = [
+  { id: 'hoje', label: 'Hoje', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' },
+  { id: 'compras', label: 'Notas', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 3h16v18l-2.5-1.5L15 21l-3-1.5L9 21l-2.5-1.5L4 21z"/><path d="M8 8h8M8 12h6"/></svg>' },
+  { id: 'evolucao', label: 'Evolução', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 17 9 11 13 14 21 6"/><polyline points="16 6 21 6 21 11"/></svg>' },
+  { id: 'perfis', label: 'Perfis', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/></svg>' }
+];
+
+/* Real TACO Animal-Based & Carnivore Catalog (values per 100g) */
+const TACO_FOODS = [
+  { name: 'Alcatra bovina grelhada', cat: 'Carnes', defG: 220, kcal: 241, p: 31.9, f: 11.6, c: 0 },
+  { name: 'Contrafilé bovino grelhado', cat: 'Carnes', defG: 220, kcal: 278, p: 32.4, f: 15.5, c: 0 },
+  { name: 'Picanha bovina grelhada', cat: 'Carnes', defG: 220, kcal: 289, p: 26.4, f: 19.5, c: 0 },
+  { name: 'Patinho bovino grelhado', cat: 'Carnes', defG: 220, kcal: 219, p: 35.9, f: 7.3, c: 0 },
+  { name: 'Acém bovino cozido', cat: 'Carnes', defG: 220, kcal: 215, p: 27.3, f: 10.9, c: 0 },
+  { name: 'Costela bovina assada', cat: 'Carnes', defG: 220, kcal: 373, p: 28.8, f: 27.7, c: 0 },
+  { name: 'Coxão mole bovino grelhado', cat: 'Carnes', defG: 220, kcal: 219, p: 32.4, f: 8.9, c: 0 },
+  { name: 'Maminha bovina grelhada', cat: 'Carnes', defG: 220, kcal: 210, p: 30.2, f: 9.1, c: 0 },
+  { name: 'Carne moída refogada', cat: 'Carnes', defG: 200, kcal: 212, p: 26.7, f: 10.9, c: 0 },
+  { name: 'Filé mignon grelhado', cat: 'Carnes', defG: 200, kcal: 220, p: 32.8, f: 8.8, c: 0 },
+  { name: 'Fraldinha bovina grelhada', cat: 'Carnes', defG: 220, kcal: 256, p: 28.0, f: 15.2, c: 0 },
+  { name: 'Cupim bovino assado', cat: 'Carnes', defG: 200, kcal: 330, p: 25.0, f: 25.5, c: 0 },
+  { name: 'Fígado bovino grelhado', cat: 'Miúdos', defG: 100, kcal: 225, p: 29.9, f: 9.0, c: 4.2 },
+  { name: 'Coração bovino grelhado', cat: 'Miúdos', defG: 120, kcal: 165, p: 28.5, f: 4.7, c: 0.2 },
+  { name: 'Tutano bovino assado', cat: 'Miúdos', defG: 50, kcal: 786, p: 6.7, f: 84.4, c: 0 },
+  { name: 'Lombo suíno assado', cat: 'Suínos', defG: 200, kcal: 210, p: 35.7, f: 6.4, c: 0 },
+  { name: 'Bisteca suína grelhada', cat: 'Suínos', defG: 200, kcal: 280, p: 28.9, f: 17.5, c: 0 },
+  { name: 'Barriga suína / Torresmo', cat: 'Suínos', defG: 120, kcal: 540, p: 26.0, f: 48.0, c: 0 },
+  { name: 'Bacon artesanal frito', cat: 'Suínos', defG: 50, kcal: 468, p: 30.0, f: 38.0, c: 0 },
+  { name: 'Peito de frango grelhado', cat: 'Aves', defG: 200, kcal: 159, p: 32.0, f: 2.5, c: 0 },
+  { name: 'Coxa e sobrecoxa assadas', cat: 'Aves', defG: 200, kcal: 233, p: 28.5, f: 12.6, c: 0 },
+  { name: 'Coração de frango grelhado', cat: 'Miúdos', defG: 120, kcal: 207, p: 22.4, f: 12.2, c: 0.6 },
+  { name: 'Salmão grelhado', cat: 'Peixes', defG: 180, kcal: 243, p: 26.1, f: 14.5, c: 0 },
+  { name: 'Sardinha assada', cat: 'Peixes', defG: 150, kcal: 164, p: 32.2, f: 3.0, c: 0 },
+  { name: 'Tilápia grelhada', cat: 'Peixes', defG: 180, kcal: 128, p: 26.2, f: 2.7, c: 0 },
+  { name: 'Camarão refogado', cat: 'Peixes', defG: 150, kcal: 112, p: 23.0, f: 1.5, c: 0.5 },
+  { name: 'Ovo caipira / inteiro (1 un = 50g)', cat: 'Ovos', defG: 150, kcal: 146, p: 13.0, f: 9.5, c: 1.2 },
+  { name: 'Gema de ovo', cat: 'Ovos', defG: 40, kcal: 322, p: 15.9, f: 26.5, c: 3.6 },
+  { name: 'Manteiga integral', cat: 'Gorduras', defG: 15, kcal: 726, p: 0.4, f: 82.4, c: 0.1 },
+  { name: 'Manteiga Ghee', cat: 'Gorduras', defG: 15, kcal: 890, p: 0, f: 99.5, c: 0 },
+  { name: 'Banha suína / Sebo bovino', cat: 'Gorduras', defG: 15, kcal: 902, p: 0, f: 100, c: 0 },
+  { name: 'Queijo minas curado', cat: 'Laticínios', defG: 50, kcal: 321, p: 21.2, f: 24.6, c: 3.6 },
+  { name: 'Queijo parmesão', cat: 'Laticínios', defG: 40, kcal: 453, p: 35.6, f: 33.5, c: 1.7 },
+  { name: 'Queijo coalho', cat: 'Laticínios', defG: 60, kcal: 318, p: 22.0, f: 24.0, c: 2.5 },
+  { name: 'Queijo muçarela', cat: 'Laticínios', defG: 50, kcal: 330, p: 22.6, f: 25.2, c: 3.0 },
+  { name: 'Iogurte natural integral', cat: 'Laticínios', defG: 170, kcal: 61, p: 4.1, f: 3.0, c: 4.9 },
+  { name: 'Kefir integral', cat: 'Laticínios', defG: 200, kcal: 64, p: 3.8, f: 3.5, c: 4.5 },
+  { name: 'Leite integral', cat: 'Laticínios', defG: 250, kcal: 61, p: 3.2, f: 3.3, c: 4.7 },
+  { name: 'Creme de leite fresco', cat: 'Laticínios', defG: 50, kcal: 340, p: 2.1, f: 35.0, c: 2.8 },
+  { name: 'Banana prata', cat: 'Frutas & Mel', defG: 100, kcal: 98, p: 1.3, f: 0.1, c: 26.0 },
+  { name: 'Banana nanica', cat: 'Frutas & Mel', defG: 100, kcal: 92, p: 1.4, f: 0.1, c: 23.8 },
+  { name: 'Mamão papaia', cat: 'Frutas & Mel', defG: 180, kcal: 40, p: 0.5, f: 0.1, c: 10.4 },
+  { name: 'Manga palmer', cat: 'Frutas & Mel', defG: 150, kcal: 72, p: 0.4, f: 0.2, c: 19.4 },
+  { name: 'Abacate', cat: 'Frutas & Mel', defG: 100, kcal: 96, p: 1.2, f: 8.4, c: 6.0 },
+  { name: 'Morango', cat: 'Frutas & Mel', defG: 150, kcal: 30, p: 0.9, f: 0.3, c: 6.8 },
+  { name: 'Laranja pera', cat: 'Frutas & Mel', defG: 150, kcal: 37, p: 1.0, f: 0.1, c: 8.9 },
+  { name: 'Maçã fuji', cat: 'Frutas & Mel', defG: 130, kcal: 56, p: 0.3, f: 0, c: 15.2 },
+  { name: 'Melancia', cat: 'Frutas & Mel', defG: 200, kcal: 33, p: 0.9, f: 0, c: 8.1 },
+  { name: 'Abacaxi pérola', cat: 'Frutas & Mel', defG: 150, kcal: 48, p: 0.9, f: 0.1, c: 12.3 },
+  { name: 'Água de coco natural', cat: 'Frutas & Mel', defG: 300, kcal: 22, p: 0, f: 0, c: 5.3 },
+  { name: 'Mel silvestre puro', cat: 'Frutas & Mel', defG: 20, kcal: 309, p: 0, f: 0, c: 84.0 },
+  { name: 'Tâmara seca', cat: 'Frutas & Mel', defG: 40, kcal: 282, p: 2.5, f: 0.4, c: 75.0 },
+  { name: 'Caldo de ossos', cat: 'Outros', defG: 250, kcal: 36, p: 8.0, f: 0.4, c: 0 },
+  { name: 'Whey isolado sem sabor', cat: 'Outros', defG: 30, kcal: 370, p: 85.0, f: 1.5, c: 3.0 }
+];
+
+/* In-memory photo cache hydrated from IndexedDB */
+const photoCache = {};
+let dbPromise = null;
+
+function openMediaDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+
+async function savePhotoDB(id, dataUrl) {
+  photoCache[id] = dataUrl;
+  try {
+    const db = await openMediaDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(dataUrl, id);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (e) { console.warn('IndexedDB save failed', e); }
+}
+
+async function deletePhotoDB(id) {
+  delete photoCache[id];
+  try {
+    const db = await openMediaDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (e) {}
+}
+
+async function clearAllPhotosDB() {
+  Object.keys(photoCache).forEach(k => delete photoCache[k]);
+  try {
+    const db = await openMediaDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).clear();
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (e) {}
+}
+
+async function hydratePhotosDB() {
+  try {
+    const db = await openMediaDB();
+    await new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.openCursor();
+      req.onsuccess = (e) => {
+        const cursor = e.target.result;
+        if (cursor) {
+          photoCache[cursor.key] = cursor.value;
+          cursor.continue();
+        } else {
+          resolve();
+        }
+      };
+      req.onerror = () => resolve();
+    });
+  } catch (e) {}
+}
+
+/* Compress mobile camera image so IndexedDB stays fast & light */
+function compressImageFile(file, maxDim = 1080, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onerror = () => resolve(ev.target.result);
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* Utilities */
+function esc(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function norm(str) {
+  return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function todayKey(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatDateHeading(dateKey) {
+  if (dateKey === todayKey(0)) {
+    const d = new Date();
+    return d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' }).replace('.', '');
+  }
+  if (dateKey === todayKey(-1)) return 'Ontem';
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' }).replace('.', '');
+}
+
+function formatShortDate(dateKey) {
+  if (!dateKey) return '';
+  const parts = dateKey.split('-');
+  return parts.length === 3 ? `${parts[2]}/${parts[1]}` : dateKey;
+}
+
+function nowTimeStr() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function defaultMealSlot() {
+  const h = new Date().getHours();
+  if (h < 11) return 'Café da manhã';
+  if (h < 15) return 'Almoço';
+  if (h < 18) return 'Lanche';
+  return 'Jantar';
+}
+
+function fmtMoney(val) {
+  return 'R$ ' + (Number(val) || 0).toFixed(2).replace('.', ',');
+}
+
+function fmtKg(val) {
+  return (Number(val) || 0).toFixed(1).replace('.', ',') + ' kg';
+}
+
+/* Metabolic 3-equation calculator (Mifflin-St Jeor, Harris-Benedict, Owen) */
+function calcMetabolism({ sex, age, weight, height, activity, goal, diet }) {
+  const w = Math.max(30, Number(weight) || 75);
+  const h = Math.max(120, Number(height) || 175);
+  const a = Math.max(14, Number(age) || 28);
+  const act = Number(activity) || 1.55;
+  const isF = sex === 'F';
+
+  const mifflin = Math.round(isF ? (10 * w + 6.25 * h - 5 * a - 161) : (10 * w + 6.25 * h - 5 * a + 5));
+  const harris = Math.round(isF ? (447.593 + 9.247 * w + 3.098 * h - 4.330 * a) : (88.362 + 13.397 * w + 4.799 * h - 5.677 * a));
+  const owen = Math.round(isF ? (795 + 7.18 * w) : (879 + 10.2 * w));
+  const tmb = Math.round((mifflin + harris + owen) / 3);
+  const get = Math.round(tmb * act);
+
+  let kcal = get;
+  if (goal === 'Perda') kcal = Math.max(1200, Math.round(get - 500));
+  if (goal === 'Ganho') kcal = Math.round(get + 300);
+
+  const p = Math.round(w * (goal === 'Ganho' ? 2.0 : 1.85));
+  let c = 0;
+  if (diet === 'Carnívora') {
+    c = 15;
+  } else {
+    c = goal === 'Perda' ? Math.round(w * 1.1) : (goal === 'Ganho' ? Math.round(w * 2.4) : Math.round(w * 1.7));
+  }
+  const remKcal = Math.max(270, kcal - (p * 4) - (c * 4));
+  const g = Math.round(remKcal / 9);
+
+  return { mifflin, harris, owen, tmb, get, kcal, p, g, c };
+}
+
+/* Initial clean state (ZERO test data) */
+function defaultState() {
+  return {
+    tab: 'hoje',
+    selectedDate: todayKey(0),
+    memberId: null,
+    privatePhotos: false,
+    evoAngle: 'Frente',
+    members: [],
+    meals: [],
+    prices: [],
+    receipts: [],
+    weights: [],
+    progressPhotos: [],
+    compareIds: {},
+    ai: { provider: 'gemini', apiKey: '' }
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return Object.assign(defaultState(), parsed);
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+let state = loadState();
+let serverAiAvailable = false;
+let serverAiProvider = null;
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    toast('Armazenamento cheio. Faça um backup em Perfis.');
+  }
+}
+
+/* Transient UI drafts (not persisted) */
+const ui = {
+  sheet: null,
+  aiLoading: false,
+  weightInput: '',
+  onboard: {
+    name: '', sex: 'M', age: '28', height: '178', weight: '80', goalWeight: '74',
+    activity: '1.55', goal: 'Perda', diet: 'Animal-Based'
+  },
+  profileForm: null,
+  draftMeal: null,
+  draftReceipt: null,
+  draftScale: null,
+  draftProgress: null,
+  editMealId: null,
+  viewPhotoId: null,
+  viewWeightId: null,
+  viewReceiptId: null,
+  showMath: false
+};
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function activeMember() {
+  if (!state.members.length) return null;
+  let m = state.members.find(x => x.id === state.memberId);
+  if (!m) {
+    m = state.members[0];
+    state.memberId = m.id;
+  }
+  return m;
+}
+
+function memberMeals(dateKey) {
+  const m = activeMember();
+  if (!m) return [];
+  return state.meals.filter(ml => ml.memberId === m.id && (!dateKey || ml.date === dateKey));
+}
+
+function memberWeights() {
+  const m = activeMember();
+  if (!m) return [];
+  return state.weights.filter(w => w.memberId === m.id);
+}
+
+function memberPhotos(angle) {
+  const m = activeMember();
+  if (!m) return [];
+  return state.progressPhotos.filter(p => p.memberId === m.id && (!angle || p.angle === angle));
+}
+
+function sumMeal(meal) {
+  return (meal.items || []).reduce((a, i) => ({
+    kcal: a.kcal + (Number(i.kcal) || 0),
+    p: a.p + (Number(i.p) || 0),
+    f: a.f + (Number(i.f) || 0),
+    c: a.c + (Number(i.c) || 0)
+  }), { kcal: 0, p: 0, f: 0, c: 0 });
+}
+
+/* Estimate meal cost from saved prices in Notas */
+function estimateItemCost(name, grams) {
+  if (!state.prices.length || !name) return 0;
+  const n = norm(name);
+  const words = n.split(/\s+/).filter(w => w.length >= 3);
+  const match = state.prices.find(p => {
+    const pn = norm(p.name);
+    if (pn.includes(n) || n.includes(pn)) return true;
+    return words.some(w => pn.includes(w));
+  });
+  if (!match) return 0;
+  if (match.unit === 'kg' || match.unit === 'L') {
+    return (match.price * (grams / 1000));
+  }
+  if (match.unit === 'cx') {
+    return (match.price / 20) * Math.max(1, Math.round(grams / 50));
+  }
+  if (match.unit === 'pote') {
+    return (match.price / 500) * grams;
+  }
+  return match.price * Math.max(1, grams / 150);
+}
+
+function estimateMealCost(items) {
+  return (items || []).reduce((acc, it) => acc + estimateItemCost(it.name, Number(it.g) || 0), 0);
+}
+
+function getLearnedPortion(member, foodName) {
+  if (!member || !member.learnedPortions) return null;
+  const key = norm(foodName);
+  return member.learnedPortions[key] || null;
+}
+
+function recordLearnedPortions(member, items) {
+  if (!member) return;
+  if (!member.learnedPortions) member.learnedPortions = {};
+  (items || []).forEach(it => {
+    const key = norm(it.name);
+    const g = Number(it.g) || 0;
+    if (!key || g <= 0) return;
+    const prev = member.learnedPortions[key];
+    if (prev) {
+      const count = prev.count + 1;
+      const avgG = Math.round(((prev.avgG * prev.count) + g) / count);
+      member.learnedPortions[key] = { name: it.name, avgG, count };
+    } else {
+      member.learnedPortions[key] = { name: it.name, avgG: g, count: 1 };
+    }
+  });
+}
+
+function hasAiReady() {
+  return !!(state.ai && state.ai.apiKey && state.ai.apiKey.trim()) || serverAiAvailable;
+}
+
+/* =========================================================
+   ONBOARDING (FIRST LAUNCH — ZERO TEST DATA)
+   ========================================================= */
+function renderOnboarding() {
+  const f = ui.onboard;
+  const meta = calcMetabolism(f);
+  return `
+    <div class="onboard-wrap">
+      <div class="brand-mark">
+        <span style="font-size:28px;font-weight:800;letter-spacing:-0.04em;">Vero</span>
+        <span class="brand-dot"></span>
+      </div>
+      <div style="font-size:15px;color:var(--ink-2);margin-bottom:18px;">
+        Configure seu perfil em 20 segundos. Tudo fica salvo no seu aparelho, sem dados fictícios.
+      </div>
+
+      <div class="card">
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Seu nome</label>
+          <input class="ios-input" value="${esc(f.name)}" placeholder="Ex.: Ygor" oninput="ui.onboard.name=this.value" />
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Sexo (usado nas equações metabólicas)</label>
+          <div class="seg">
+            <button class="${f.sex==='M'?'active':''}" onclick="ui.onboard.sex='M';render()">Masculino</button>
+            <button class="${f.sex==='F'?'active':''}" onclick="ui.onboard.sex='F';render()">Feminino</button>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">Idade</label>
+            <input class="ios-input" type="number" inputmode="numeric" value="${esc(f.age)}" oninput="ui.onboard.age=this.value;updateOnboardPreview()" />
+          </div>
+          <div>
+            <label class="field-label">Altura (cm)</label>
+            <input class="ios-input" type="number" inputmode="numeric" value="${esc(f.height)}" oninput="ui.onboard.height=this.value;updateOnboardPreview()" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">Peso atual (kg)</label>
+            <input class="ios-input" type="text" inputmode="decimal" value="${esc(f.weight)}" oninput="ui.onboard.weight=this.value;updateOnboardPreview()" />
+          </div>
+          <div>
+            <label class="field-label">Meta de peso (kg)</label>
+            <input class="ios-input" type="text" inputmode="decimal" value="${esc(f.goalWeight)}" oninput="ui.onboard.goalWeight=this.value" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Nível de atividade</label>
+          <select class="ios-select" onchange="ui.onboard.activity=this.value;render()">
+            <option value="1.2" ${f.activity==='1.2'?'selected':''}>Sedentário (pouco movimento)</option>
+            <option value="1.375" ${f.activity==='1.375'?'selected':''}>Leve (1-3 treinos/semana)</option>
+            <option value="1.55" ${f.activity==='1.55'?'selected':''}>Moderado (3-5 treinos/semana)</option>
+            <option value="1.725" ${f.activity==='1.725'?'selected':''}>Ativo (treino intenso quase todo dia)</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Objetivo</label>
+          <div class="seg">
+            ${['Perda','Manter','Ganho'].map(g => `<button class="${f.goal===g?'active':''}" onclick="ui.onboard.goal='${g}';render()">${g}</button>`).join('')}
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label class="field-label">Vertente</label>
+          <div class="seg">
+            ${['Animal-Based','Carnívora'].map(d => `<button class="${f.diet===d?'active':''}" onclick="ui.onboard.diet='${d}';render()">${d}</button>`).join('')}
+          </div>
+        </div>
+
+        <div id="onboard-preview" style="background:var(--card-soft);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:14px;">
+          ${renderOnboardPreviewInner(meta)}
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;padding:13px;" onclick="completeOnboarding()">Começar no Vero</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderOnboardPreviewInner(meta) {
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+      <span style="font-size:12px;font-weight:700;color:var(--ink-2);">Meta diária estimada</span>
+      <strong style="font-family:var(--font-mono);font-size:16px;">${meta.kcal.toLocaleString('pt-BR')} kcal</strong>
+    </div>
+    <div style="font-family:var(--font-mono);font-size:12px;font-weight:700;display:flex;justify-content:space-between;">
+      <span style="color:var(--prot);">Prot ${meta.p}g</span>
+      <span style="color:var(--fat);">Gord ${meta.g}g</span>
+      <span style="color:var(--carb);">Carbo ${meta.c}g</span>
+    </div>
+  `;
+}
+
+function updateOnboardPreview() {
+  const el = document.getElementById('onboard-preview');
+  if (!el) return;
+  const normalized = Object.assign({}, ui.onboard, {
+    weight: parseFloat(String(ui.onboard.weight).replace(',', '.')) || 80
+  });
+  el.innerHTML = renderOnboardPreviewInner(calcMetabolism(normalized));
+}
+
+function completeOnboarding() {
+  const f = ui.onboard;
+  const name = (f.name || '').trim() || 'Você';
+  const weight = parseFloat(String(f.weight).replace(',', '.')) || 80;
+  const goalWeight = parseFloat(String(f.goalWeight).replace(',', '.')) || weight;
+  const age = parseInt(f.age, 10) || 28;
+  const height = parseInt(f.height, 10) || 175;
+  const meta = calcMetabolism({ sex: f.sex, age, weight, height, activity: f.activity, goal: f.goal, diet: f.diet });
+
+  const id = 'm_' + Date.now();
+  state.members.push({
+    id,
+    name,
+    initial: name.charAt(0).toUpperCase(),
+    sex: f.sex,
+    age,
+    height,
+    weight,
+    goalWeight,
+    activity: f.activity,
+    goal: f.goal,
+    diet: f.diet,
+    ...meta,
+    learnedPortions: {}
+  });
+  state.memberId = id;
+  state.weights.push({
+    id: 'w_' + Date.now(),
+    memberId: id,
+    date: todayKey(0),
+    num: weight,
+    note: 'Peso inicial configurado',
+    scalePhotoId: null
+  });
+  saveState();
+  toast('Perfil pronto! Comece pela câmera ou pelo +');
+  render();
+}
+
+/* =========================================================
+   TAB 1: HOJE
+   ========================================================= */
+function shiftDate(delta) {
+  const [y, m, d] = state.selectedDate.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + delta);
+  const next = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+  if (next > todayKey(0)) return;
+  state.selectedDate = next;
+  render();
+}
+
+function getQuickRepeatCandidate() {
+  const m = activeMember();
+  if (!m) return null;
+  const all = state.meals.filter(ml => ml.memberId === m.id);
+  if (!all.length) return null;
+
+  const counts = {};
+  all.forEach(ml => {
+    const key = ml.slot + '|' + (ml.items || []).map(i => norm(i.name)).sort().join('+');
+    if (!counts[key]) counts[key] = { meal: ml, count: 0 };
+    counts[key].count++;
+  });
+  const sorted = Object.values(counts).sort((a, b) => b.count - a.count);
+  return sorted[0];
+}
+
+function renderHoje() {
+  const m = activeMember();
+  const dayMeals = memberMeals(state.selectedDate);
+  const totals = dayMeals.reduce((acc, ml) => {
+    const s = sumMeal(ml);
+    acc.kcal += s.kcal; acc.p += s.p; acc.f += s.f; acc.c += s.c; acc.cost += (Number(ml.cost) || 0);
+    return acc;
+  }, { kcal: 0, p: 0, f: 0, c: 0, cost: 0 });
+
+  const pctK = m.kcal ? Math.min(100, Math.round((totals.kcal / m.kcal) * 100)) : 0;
+  const pctP = m.p ? Math.min(100, Math.round((totals.p / m.p) * 100)) : 0;
+  const pctG = m.g ? Math.min(100, Math.round((totals.f / m.g) * 100)) : 0;
+  const pctC = m.c ? Math.min(100, Math.round((totals.c / m.c) * 100)) : 0;
+
+  const isToday = state.selectedDate === todayKey(0);
+  const repeatCand = getQuickRepeatCandidate();
+
+  return `
+    <div class="ios-header">
+      <div>
+        <div class="ios-date">
+          <button class="date-nav-btn" onclick="shiftDate(-1)" aria-label="Dia anterior">‹</button>
+          <span>${esc(formatDateHeading(state.selectedDate))}</span>
+          ${!isToday ? `<button class="date-nav-btn" onclick="shiftDate(1)" aria-label="Próximo dia">›</button>` : ''}
+        </div>
+        <h1 class="ios-title">${isToday ? 'Hoje' : esc(formatShortDate(state.selectedDate))}</h1>
+      </div>
+      <button class="avatar-btn" onclick="${state.members.length > 1 ? 'switchMember()' : "go('perfis')"}">
+        <span class="avatar-circle">${esc(m.initial)}</span>
+        <span>${esc(m.name)}</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px;">
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--ink-2);">Consumido</div>
+          <div style="font-size:26px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;">
+            ${Math.round(totals.kcal).toLocaleString('pt-BR')} <span style="font-size:13.5px;font-weight:600;color:var(--ink-2);">/ ${m.kcal.toLocaleString('pt-BR')} kcal</span>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;font-weight:600;color:var(--ink-2);">Custo real</div>
+          <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:${totals.cost > 0 ? 'var(--ok)' : 'var(--ink-3)'};">${fmtMoney(totals.cost)}</div>
+        </div>
+      </div>
+
+      <div class="track"><div class="fill-ink" style="width:${pctK}%"></div></div>
+
+      <div class="macro-grid">
+        <div class="macro-col">
+          <div class="macro-lbl"><span style="color:var(--prot);">Prot</span><span class="macro-num">${Math.round(totals.p)}/${m.p}g</span></div>
+          <div class="track"><div class="fill-p" style="width:${pctP}%"></div></div>
+        </div>
+        <div class="macro-col">
+          <div class="macro-lbl"><span style="color:var(--fat);">Gord</span><span class="macro-num">${Math.round(totals.f)}/${m.g}g</span></div>
+          <div class="track"><div class="fill-g" style="width:${pctG}%"></div></div>
+        </div>
+        <div class="macro-col">
+          <div class="macro-lbl"><span style="color:var(--carb);">Carbo</span><span class="macro-num">${Math.round(totals.c)}/${m.c}g</span></div>
+          <div class="track"><div class="fill-c" style="width:${pctC}%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    ${repeatCand ? (() => {
+      const rm = repeatCand.meal;
+      const rs = sumMeal(rm);
+      const summary = rm.items.slice(0, 3).map(i => i.name.split(' ')[0]).join(' + ');
+      return `
+        <div class="learn-card">
+          <div style="min-width:0;">
+            <div style="font-size:10.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.04em;">
+              ${repeatCand.count > 1 ? `Aprendido · registrado ${repeatCand.count}x` : 'Repetir sua última refeição'}
+            </div>
+            <div style="font-weight:700;font-size:13.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${esc(rm.slot)} · ${esc(summary)}
+            </div>
+            <div style="font-size:12px;color:var(--ink-2);">${Math.round(rs.kcal)} kcal · P ${Math.round(rs.p)}g · ${fmtMoney(rm.cost)}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="repeatMeal('${rm.id}')">+ 1 toque</button>
+        </div>
+      `;
+    })() : ''}
+
+    <div class="section-label">
+      <span>Refeições (${dayMeals.length})</span>
+      <span style="color:var(--accent);cursor:pointer;" onclick="openSheet('meal-photo')">+ Registrar</span>
+    </div>
+
+    ${dayMeals.length === 0 ? `
+      <div class="empty-box">
+        <div class="empty-title">Nenhuma refeição registrada ${isToday ? 'hoje' : 'neste dia'}</div>
+        <div class="empty-sub">Fotografe seu prato ou monte rapidamente pelo catálogo Animal-Based. Conforme você ajusta os gramas, o Vero aprende suas porções.</div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button class="btn btn-primary btn-sm" onclick="openSheet('meal-photo')">📷 Foto do prato</button>
+          <button class="btn btn-soft btn-sm" onclick="openSheet('meal-photo', true)">+ Sem foto</button>
+        </div>
+      </div>
+    ` : dayMeals.map(ml => {
+      const s = sumMeal(ml);
+      const thumb = ml.photoId && photoCache[ml.photoId];
+      return `
+        <div class="meal-row" onclick="openEditMeal('${ml.id}')">
+          ${thumb ? `<img class="meal-thumb" src="${thumb}" alt="${esc(ml.slot)}" />` : ''}
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                <strong style="font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ml.slot)}</strong>
+                <span style="font-size:12px;color:var(--ink-3);">${esc(ml.time)}</span>
+              </div>
+              <span class="pill ${ml.exact ? 'pill-exact' : 'pill-est'}">
+                ${ml.exact ? '✓ Peso exato' : 'Estimado · Ajustar'}
+              </span>
+            </div>
+            <div style="font-size:13px;color:var(--ink-2);margin-bottom:7px;">
+              ${ml.items.map(i => `${esc(i.name)} (${Math.round(i.g)}g)`).join(' · ')}
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--ink);">
+                ${Math.round(s.kcal)} kcal · <span style="color:var(--prot);">P ${Math.round(s.p)}g</span> · <span style="color:var(--fat);">G ${Math.round(s.f)}g</span> · <span style="color:var(--carb);">C ${Math.round(s.c)}g</span>
+              </div>
+              ${ml.cost > 0 ? `<span style="font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--ink-2);">${fmtMoney(ml.cost)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function repeatMeal(mealId) {
+  const orig = state.meals.find(x => x.id === mealId);
+  if (!orig) return;
+  const copy = {
+    id: 'ml_' + Date.now(),
+    memberId: activeMember().id,
+    date: state.selectedDate,
+    time: nowTimeStr(),
+    slot: orig.slot,
+    exact: orig.exact,
+    cost: estimateMealCost(orig.items) || orig.cost || 0,
+    photoId: null,
+    items: orig.items.map(i => Object.assign({}, i))
+  };
+  state.meals.unshift(copy);
+  saveState();
+  toast(orig.slot + ' registrado em 1 toque');
+  render();
+}
+
+/* =========================================================
+   TAB 2: NOTAS & PREÇOS
+   ========================================================= */
+function renderCompras() {
+  const cutoff = todayKey(-6);
+  const weekSpend = state.receipts
+    .filter(r => r.date >= cutoff)
+    .reduce((sum, r) => sum + (Number(r.total) || 0), 0);
+  const dailyAvg = weekSpend / 7;
+  const restockItems = state.prices.filter(p => p.restock);
+
+  return `
+    <div class="ios-header">
+      <div>
+        <div class="ios-date">Mercado &amp; Açougue</div>
+        <h1 class="ios-title">Notas</h1>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openSheet('receipt')">+ Nova nota</button>
+    </div>
+
+    <div class="card card-dark">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <div style="font-size:12px;color:#B9B0A6;font-weight:600;">Gasto nos últimos 7 dias</div>
+          <div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;margin-top:2px;">${fmtMoney(weekSpend)}</div>
+        </div>
+        <span class="pill" style="background:rgba(255,255,255,0.14);color:#FFF;">${fmtMoney(dailyAvg)} / dia</span>
+      </div>
+      <div style="font-size:12px;color:#C9C0B7;margin-top:8px;">
+        ${state.prices.length
+          ? `${state.prices.length} preços salvos usados para calcular o custo real das suas refeições.`
+          : 'Fotografe sua primeira nota fiscal para salvar preços e acompanhar seus gastos.'}
+      </div>
+    </div>
+
+    ${restockItems.length ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--carb-bg);border:1px solid #C6E3CE;border-radius:16px;padding:11px 13px;margin-bottom:12px;gap:10px;">
+        <div>
+          <div style="font-weight:700;font-size:13.5px;color:var(--carb);">${restockItems.length} ${restockItems.length===1?'item':'itens'} para repor</div>
+          <div style="font-size:11.5px;color:#2E593B;">Pronto para enviar no WhatsApp</div>
+        </div>
+        <button class="btn btn-green btn-sm" onclick="copyShoppingList()">Copiar lista</button>
+      </div>
+    ` : ''}
+
+    <div class="section-label">
+      <span>Preços salvos (${state.prices.length})</span>
+      <span>${restockItems.length} p/ repor</span>
+    </div>
+
+    ${state.prices.length === 0 ? `
+      <div class="empty-box">
+        <div class="empty-title">Nenhum preço salvo ainda</div>
+        <div class="empty-sub">Registre uma nota fiscal do açougue ou mercado para guardar os valores e montar sua lista de reposição em 1 toque.</div>
+        <button class="btn btn-primary btn-sm" onclick="openSheet('receipt')">📷 Registrar primeira nota</button>
+      </div>
+    ` : `
+      <div class="list-group">
+        ${state.prices.map(p => `
+          <div class="list-item clickable" onclick="toggleRestock('${p.id}')">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span class="chk ${p.restock ? 'on' : ''}">${p.restock ? '✓' : ''}</span>
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)}</div>
+                <div style="font-size:12px;color:var(--ink-2);">${esc(p.store || 'Mercado')} · ${p.restock ? 'Na lista de compra' : 'Toque p/ repor'}</div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-family:var(--font-mono);font-weight:700;font-size:13.5px;">${fmtMoney(p.price)}/${esc(p.unit)}</div>
+              <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:${String(p.trend).startsWith('-') ? 'var(--ok)' : 'var(--ink-3)'};">${esc(p.trend || formatShortDate(p.date))}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `}
+
+    ${state.receipts.length ? `
+      <div class="section-label"><span>Notas registradas</span><span>${state.receipts.length}</span></div>
+      <div class="list-group">
+        ${state.receipts.map(r => `
+          <div class="list-item clickable" onclick="openViewReceipt('${r.id}')">
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:14px;">${esc(r.store || 'Compra registrada')}</div>
+              <div style="font-size:12px;color:var(--ink-2);">${r.items.length} ${r.items.length===1?'item':'itens'} · ${esc(formatShortDate(r.date))}${r.photoId ? ' · 📷 Foto salva' : ''}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-family:var(--font-mono);font-weight:700;font-size:13.5px;">${fmtMoney(r.total)}</div>
+              <div style="font-size:11px;font-weight:700;color:var(--accent);">Ver ›</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+  `;
+}
+
+function toggleRestock(id) {
+  const item = state.prices.find(p => p.id === id);
+  if (!item) return;
+  item.restock = !item.restock;
+  saveState();
+  render();
+}
+
+function copyShoppingList() {
+  const items = state.prices.filter(p => p.restock);
+  if (!items.length) return;
+  const text = 'Lista do Açougue & Mercado (Vero):\n' +
+    items.map(i => `• ${i.name} (${fmtMoney(i.price)}/${i.unit} - ${i.store || 'Mercado'})`).join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast('Lista copiada para o WhatsApp')).catch(() => toast('Não foi possível copiar'));
+  } else {
+    toast('Lista pronta');
+  }
+}
+
+/* =========================================================
+   TAB 3: EVOLUÇÃO
+   Order: Peso atual -> Registrar peso -> Evolução visual -> Histórico
+   ========================================================= */
+function buildWeightChartSVG(weights, goalWeight) {
+  const ordered = weights.slice().reverse(); // oldest -> newest
+  const goal = Number(goalWeight) || (ordered[0] ? ordered[0].num : 75);
+  const vals = ordered.map(w => w.num).concat([goal]);
+  const rawMin = Math.min(...vals);
+  const rawMax = Math.max(...vals);
+  const pad = Math.max(1.5, (rawMax - rawMin) * 0.22);
+  const minY = Math.floor((rawMin - pad) * 2) / 2;
+  const maxY = Math.ceil((rawMax + pad) * 2) / 2;
+  const span = Math.max(1, maxY - minY);
+
+  const yOf = (val) => Math.round(18 + ((maxY - val) / span) * 92);
+  const goalY = yOf(goal);
+  const midY = (maxY + minY) / 2;
+
+  const plotStart = 48;
+  const plotEnd = ordered.length > 1 ? 228 : 136;
+  const pts = ordered.map((w, idx) => {
+    const x = ordered.length === 1
+      ? plotEnd
+      : Math.round(plotStart + (idx / (ordered.length - 1)) * (plotEnd - plotStart));
+    return { x, y: yOf(w.num), w };
+  });
+  const lastPt = pts[pts.length - 1];
+  const firstPt = pts[0];
+
+  return `
+    <svg viewBox="0 0 330 132" style="width:100%;height:auto;display:block;">
+      <line x1="38" y1="18" x2="318" y2="18" stroke="#EAE4DC" stroke-width="1"/>
+      <line x1="38" y1="64" x2="318" y2="64" stroke="#EAE4DC" stroke-width="1"/>
+      <line x1="38" y1="110" x2="318" y2="110" stroke="#EAE4DC" stroke-width="1"/>
+      <line x1="38" y1="${goalY}" x2="318" y2="${goalY}" stroke="#B8C8B9" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+      <text x="2" y="22" fill="#524B44" font-size="9.5" font-family="monospace">${maxY.toFixed(0)}</text>
+      <text x="2" y="68" fill="#524B44" font-size="9.5" font-family="monospace">${midY.toFixed(0)}</text>
+      <text x="2" y="113" fill="#524B44" font-size="9.5" font-family="monospace">${minY.toFixed(0)}</text>
+
+      ${pts.length > 1 ? `<polyline fill="none" stroke="#8F1D14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts.map(p => `${p.x},${p.y}`).join(' ')}"/>` : ''}
+      ${lastPt ? `<line x1="${lastPt.x}" y1="${lastPt.y}" x2="306" y2="${goalY}" stroke="#9A5B06" stroke-width="2" stroke-dasharray="5 5"/>` : ''}
+
+      ${pts.map((p, idx) => `
+        <circle cx="${p.x}" cy="${p.y}" r="${idx === pts.length - 1 ? 5.5 : 4}" fill="#8F1D14" ${idx === pts.length - 1 ? 'stroke="#FFF" stroke-width="2"' : ''}/>
+      `).join('')}
+
+      <circle cx="306" cy="${goalY}" r="4.5" fill="#245B35"/>
+
+      ${firstPt ? `<text x="${Math.max(36, firstPt.x - 14)}" y="128" fill="#524B44" font-size="9.5" font-family="monospace">${esc(formatShortDate(firstPt.w.date))}</text>` : ''}
+      ${lastPt && pts.length > 1 ? `<text x="${lastPt.x - 12}" y="128" fill="#8F1D14" font-weight="700" font-size="9.5" font-family="monospace">Atual</text>` : ''}
+      <text x="274" y="128" fill="#245B35" font-weight="700" font-size="9.5" font-family="monospace">Meta ${goal.toFixed(0)}</text>
+    </svg>
+  `;
+}
+
+function renderEvolucao() {
+  const m = activeMember();
+  const weights = memberWeights();
+  const latestW = weights[0] ? weights[0].num : m.weight;
+  const startW = weights.length ? weights[weights.length - 1].num : m.weight;
+  const deltaNum = latestW - startW;
+  const deltaStr = (deltaNum > 0 ? '+' : '') + deltaNum.toFixed(1).replace('.', ',') + ' kg';
+
+  const anglePhotos = memberPhotos(state.evoAngle);
+  const cmpKey = `${m.id}_${state.evoAngle}`;
+  const pair = state.compareIds[cmpKey] || {};
+  const beforePhoto = anglePhotos.find(p => p.id === pair.before) || anglePhotos[0] || null;
+  const afterPhoto = anglePhotos.length > 1
+    ? (anglePhotos.find(p => p.id === pair.after) || anglePhotos[anglePhotos.length - 1])
+    : null;
+
+  return `
+    <div class="ios-header">
+      <div>
+        <div class="ios-date">${esc(m.name)} · Meta ${fmtKg(m.goalWeight)}</div>
+        <h1 class="ios-title">Evolução</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="btn-icon ${state.privatePhotos ? 'active' : ''}" onclick="togglePrivacy()" title="${state.privatePhotos ? 'Mostrar fotos' : 'Modo privado'}">
+          ${state.privatePhotos
+            ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+            : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'}
+        </button>
+        ${weights.length > 1 ? `<span class="pill ${deltaNum <= 0 ? 'pill-exact' : 'pill-est'}">${deltaStr}</span>` : ''}
+      </div>
+    </div>
+
+    <!-- 1. PESO ATUAL + CURVA -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+        <div>
+          <div style="font-size:12px;color:var(--ink-2);font-weight:600;">Peso atual</div>
+          <div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;">${fmtKg(latestW)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11.5px;color:var(--ink-2);">Falta p/ meta</div>
+          <div style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--ok);">
+            ${Math.abs(latestW - m.goalWeight).toFixed(1).replace('.', ',')} kg
+          </div>
+        </div>
+      </div>
+      ${buildWeightChartSVG(weights, m.goalWeight)}
+    </div>
+
+    <!-- 2. REGISTRAR PESO DE HOJE -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:700;color:var(--ink-2);">Registrar peso de hoje</span>
+        <span style="font-size:11px;font-weight:600;color:var(--ink-3);">Digitar ou foto da balança</span>
+      </div>
+      <div style="display:flex;gap:7px;">
+        <input class="ios-input" style="font-family:var(--font-mono);flex:1;" type="text" inputmode="decimal" value="${esc(ui.weightInput)}" oninput="ui.weightInput=this.value" placeholder="${latestW.toFixed(1).replace('.', ',')}" />
+        <button class="btn btn-wine-soft btn-sm" onclick="openSheet('scale-photo')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Balança
+        </button>
+        <button class="btn btn-dark btn-sm" onclick="saveQuickWeight()">Salvar</button>
+      </div>
+    </div>
+
+    <!-- 3. SUA EVOLUÇÃO VISUAL -->
+    <div class="card ${state.privatePhotos ? 'is-private' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">
+        <div>
+          <div style="font-size:15px;font-weight:700;line-height:1.15;">Sua evolução visual</div>
+          <div style="font-size:11.5px;color:var(--ink-2);">Compare suas fotos reais por ângulo</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openSheet('progress-photo')">+ Foto</button>
+      </div>
+
+      <div class="seg">
+        ${['Frente', 'Perfil', 'Costas'].map(ang => `
+          <button class="${state.evoAngle === ang ? 'active' : ''}" onclick="state.evoAngle='${ang}';render()">${ang}</button>
+        `).join('')}
+      </div>
+
+      ${anglePhotos.length === 0 ? `
+        <div class="compare-grid">
+          <div class="evo-photo-card placeholder" onclick="openSheet('progress-photo')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <strong style="font-size:12.5px;color:var(--ink);">Foto Inicial</strong>
+            <span style="font-size:11px;">Adicionar ${esc(state.evoAngle.toLowerCase())}</span>
+          </div>
+          <div class="evo-photo-card placeholder" style="opacity:0.65;cursor:default;">
+            <strong style="font-size:12.5px;color:var(--ink-2);">Comparativo</strong>
+            <span style="font-size:11px;">Aparece na 2ª foto</span>
+          </div>
+        </div>
+      ` : `
+        <div class="compare-grid">
+          <div class="evo-photo-card" onclick="openViewPhoto('${beforePhoto.id}')">
+            <div class="evo-photo-visual">
+              ${photoCache[beforePhoto.photoId] ? `<img src="${photoCache[beforePhoto.photoId]}" alt="Antes" />` : ''}
+            </div>
+            <span class="evo-top-tag">Antes</span>
+            ${state.privatePhotos ? '<div class="privacy-pill"><span>Privado</span></div>' : ''}
+            <div class="evo-bottom-bar">
+              <div class="evo-weight">${esc(beforePhoto.weightLabel)}</div>
+              <div class="evo-date">${esc(formatShortDate(beforePhoto.date))}</div>
+            </div>
+          </div>
+
+          ${afterPhoto ? `
+            <div class="evo-photo-card" onclick="openViewPhoto('${afterPhoto.id}')">
+              <div class="evo-photo-visual">
+                ${photoCache[afterPhoto.photoId] ? `<img src="${photoCache[afterPhoto.photoId]}" alt="Agora" />` : ''}
+              </div>
+              <span class="evo-top-tag" style="background:rgba(143,29,20,0.88);">Agora</span>
+              ${state.privatePhotos ? '<div class="privacy-pill"><span>Privado</span></div>' : ''}
+              <div class="evo-bottom-bar">
+                <div class="evo-weight">${esc(afterPhoto.weightLabel)}</div>
+                <div class="evo-date">${esc(formatShortDate(afterPhoto.date))}</div>
+              </div>
+            </div>
+          ` : `
+            <div class="evo-photo-card placeholder" onclick="openSheet('progress-photo')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <strong style="font-size:12.5px;color:var(--ink);">Nova foto</strong>
+              <span style="font-size:11px;">Compare com ${esc(formatShortDate(beforePhoto.date))}</span>
+            </div>
+          `}
+        </div>
+
+        <div class="photo-strip">
+          <div class="strip-thumb" onclick="openSheet('progress-photo')">
+            <div class="strip-box add-tile">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Nova</span>
+            </div>
+            <div class="strip-cap">Hoje</div>
+          </div>
+          ${anglePhotos.slice().reverse().map(ph => {
+            const isSel = ph.id === beforePhoto?.id || ph.id === afterPhoto?.id;
+            return `
+              <div class="strip-thumb" onclick="openViewPhoto('${ph.id}')">
+                <div class="strip-box ${isSel ? 'selected' : ''}">
+                  <div class="evo-photo-visual">
+                    ${photoCache[ph.photoId] ? `<img src="${photoCache[ph.photoId]}" alt="${esc(ph.date)}" />` : ''}
+                  </div>
+                </div>
+                <div class="strip-cap">${esc(formatShortDate(ph.date))}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `}
+    </div>
+
+    <!-- 4. HISTÓRICO & FOTOS DA BALANÇA -->
+    <div class="section-label"><span>Histórico &amp; Fotos da balança</span><span>${weights.length} ${weights.length===1?'registro':'registros'}</span></div>
+    <div class="list-group">
+      ${weights.map((w, idx) => {
+        const prev = weights[idx + 1];
+        let diffTxt = 'Início';
+        if (prev) {
+          const d = w.num - prev.num;
+          diffTxt = (d > 0 ? '+' : '') + d.toFixed(1).replace('.', ',') + ' kg';
+        }
+        return `
+          <div class="list-item clickable" onclick="openViewWeight('${w.id}')">
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:14px;">
+                ${fmtKg(w.num)} <span style="font-size:12px;font-weight:600;color:var(--ok);margin-left:4px;">${diffTxt}</span>
+              </div>
+              <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">${esc(w.note || 'Pesagem registrada')}</div>
+              ${w.scalePhotoId ? `<div style="margin-top:6px;"><span class="mini-badge scale">⚖️ Foto da balança</span></div>` : ''}
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-3);font-weight:600;">${esc(formatShortDate(w.date))}</div>
+              <div style="font-size:11px;font-weight:700;color:var(--accent);margin-top:4px;">Ver ›</div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function togglePrivacy() {
+  state.privatePhotos = !state.privatePhotos;
+  saveState();
+  toast(state.privatePhotos ? 'Modo privado ativado' : 'Fotos visíveis');
+  render();
+}
+
+function saveQuickWeight(opts) {
+  const raw = opts && opts.weight !== undefined ? opts.weight : ui.weightInput;
+  const v = parseFloat(String(raw).replace(',', '.'));
+  if (isNaN(v) || v < 20 || v > 350) {
+    toast('Digite um peso válido em kg');
+    return;
+  }
+  const m = activeMember();
+  m.weight = v;
+  const meta = calcMetabolism(m);
+  Object.assign(m, meta);
+
+  state.weights.unshift({
+    id: 'w_' + Date.now(),
+    memberId: m.id,
+    date: todayKey(0),
+    num: v,
+    note: (opts && opts.note) || 'Pesagem rápida',
+    scalePhotoId: (opts && opts.scalePhotoId) || null
+  });
+  ui.weightInput = '';
+  saveState();
+  toast((opts && opts.scalePhotoId ? 'Peso + foto da balança salvos: ' : 'Peso salvo: ') + fmtKg(v));
+  render();
+}
+
+/* =========================================================
+   TAB 4: PERFIS & CONFIGURAÇÕES
+   ========================================================= */
+function renderPerfis() {
+  const m = activeMember();
+  const learnedList = Object.values(m.learnedPortions || {}).sort((a, b) => b.count - a.count).slice(0, 6);
+  const aiActive = hasAiReady();
+
+  return `
+    <div class="ios-header">
+      <div>
+        <div class="ios-date">Conta &amp; Metabolismo</div>
+        <h1 class="ios-title">Perfis</h1>
+      </div>
+      <button class="btn btn-soft btn-sm" onclick="openProfileForm(null)">+ Perfil</button>
+    </div>
+
+    ${state.members.length > 1 ? `
+      <div class="seg" style="margin-bottom:12px;">
+        ${state.members.map(mb => `
+          <button class="${mb.id === m.id ? 'active' : ''}" onclick="state.memberId='${mb.id}';saveState();render()">
+            ${esc(mb.name)} · ${mb.kcal}
+          </button>
+        `).join('')}
+      </div>
+    ` : ''}
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="avatar-circle" style="width:44px;height:44px;font-size:18px;">${esc(m.initial)}</span>
+          <div>
+            <div style="font-size:18px;font-weight:700;">${esc(m.name)}</div>
+            <div style="font-size:12.5px;color:var(--ink-2);">${m.age} anos · ${fmtKg(m.weight)} · ${m.height} cm · ${esc(m.diet)}</div>
+          </div>
+        </div>
+        <button class="btn btn-soft btn-sm" onclick="openProfileForm('${m.id}')">Editar</button>
+      </div>
+
+      <div style="font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:6px;">Objetivo (recalcula na hora)</div>
+      <div class="seg" style="margin-bottom:14px;">
+        ${['Perda','Manter','Ganho'].map(g => `
+          <button class="${m.goal === g ? 'active' : ''}" onclick="setGoal('${g}')">${g}</button>
+        `).join('')}
+      </div>
+
+      <div class="macro-grid" style="margin-top:0;">
+        <div style="background:var(--prot-bg);padding:9px;border-radius:12px;text-align:center;">
+          <div style="font-size:11px;font-weight:700;color:var(--prot);">Proteína</div>
+          <div style="font-family:var(--font-mono);font-size:16px;font-weight:800;color:var(--prot);">${m.p}g</div>
+        </div>
+        <div style="background:var(--fat-bg);padding:9px;border-radius:12px;text-align:center;">
+          <div style="font-size:11px;font-weight:700;color:var(--fat);">Gordura</div>
+          <div style="font-family:var(--font-mono);font-size:16px;font-weight:800;color:var(--fat);">${m.g}g</div>
+        </div>
+        <div style="background:var(--carb-bg);padding:9px;border-radius:12px;text-align:center;">
+          <div style="font-size:11px;font-weight:700;color:var(--carb);">Carbo</div>
+          <div style="font-family:var(--font-mono);font-size:16px;font-weight:800;color:var(--carb);">${m.c}g</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label"><span>Metabolismo &amp; Aprendizado</span><span>${learnedList.length} porções</span></div>
+    <div class="list-group">
+      <div class="list-item clickable" onclick="ui.showMath=!ui.showMath;render()">
+        <div>
+          <div style="font-weight:700;">Cálculo metabólico (3 equações)</div>
+          <div style="font-size:12px;color:var(--ink-2);">TMB ${m.tmb} kcal · GET ${m.get} kcal · Meta ${m.kcal} kcal</div>
+        </div>
+        <span style="font-size:12px;font-weight:700;color:var(--accent);">${ui.showMath ? 'Ocultar' : 'Ver'}</span>
+      </div>
+      ${ui.showMath ? `
+        <div class="list-item" style="background:var(--card-soft);font-size:12px;color:var(--ink-2);">
+          Mifflin-St Jeor (${m.mifflin}) · Harris-Benedict (${m.harris}) · Owen (${m.owen}) → Média ${m.tmb} kcal.
+        </div>
+      ` : ''}
+      ${learnedList.length ? learnedList.map(lp => `
+        <div class="list-item">
+          <div>
+            <div style="font-weight:700;">${esc(lp.name)}</div>
+            <div style="font-size:12px;color:var(--ink-2);">Porção média aprendida (${lp.count}x exato)</div>
+          </div>
+          <span style="font-family:var(--font-mono);font-weight:700;">~${lp.avgG} g</span>
+        </div>
+      `).join('') : `
+        <div class="list-item">
+          <div style="font-size:12.5px;color:var(--ink-2);">
+            Quando você salvar refeições com peso exato, o Vero guarda suas porções habituais aqui.
+          </div>
+        </div>
+      `}
+    </div>
+
+    <div class="section-label"><span>IA por Foto (Opcional)</span><span class="pill ${aiActive ? 'pill-exact' : 'pill-soft'}">${aiActive ? 'Ativa' : 'Modo manual'}</span></div>
+    <div class="card">
+      <div style="font-size:12.5px;color:var(--ink-2);margin-bottom:10px;">
+        ${serverAiAvailable && !(state.ai && state.ai.apiKey)
+          ? `Leitura automática ativa via servidor (${serverAiProvider}).`
+          : 'Opcional: conecte uma chave Gemini (gratuita no Google AI Studio) ou OpenAI para ler fotos de pratos, notas e balança automaticamente.'}
+      </div>
+      <div class="seg" style="margin-bottom:9px;">
+        <button class="${state.ai.provider==='gemini'?'active':''}" onclick="state.ai.provider='gemini';saveState();render()">Gemini</button>
+        <button class="${state.ai.provider==='openai'?'active':''}" onclick="state.ai.provider='openai';saveState();render()">OpenAI</button>
+      </div>
+      <div style="display:flex;gap:7px;">
+        <input class="ios-input" type="password" value="${esc(state.ai.apiKey || '')}" placeholder="Cole sua chave (salva só neste aparelho)" oninput="state.ai.apiKey=this.value" />
+        <button class="btn btn-dark btn-sm" onclick="saveAiKey()">Salvar</button>
+      </div>
+    </div>
+
+    <div class="section-label"><span>Backup &amp; Dados locais</span></div>
+    <div class="list-group">
+      <div class="list-item clickable" onclick="exportBackup()">
+        <div><div style="font-weight:700;">Exportar backup (JSON)</div><div style="font-size:12px;color:var(--ink-2);">Salva perfis, refeições, notas e pesagens</div></div>
+        <span style="font-weight:700;color:var(--accent);">Baixar ›</span>
+      </div>
+      <div class="list-item clickable" onclick="document.getElementById('file-import-json').click()">
+        <div><div style="font-weight:700;">Importar backup (JSON)</div><div style="font-size:12px;color:var(--ink-2);">Restaura um arquivo salvo antes</div></div>
+        <span style="font-weight:700;color:var(--accent);">Abrir ›</span>
+      </div>
+      <div class="list-item clickable" onclick="openSheet('reset-confirm')">
+        <div><div style="font-weight:700;color:var(--danger);">Zerar todos os dados</div><div style="font-size:12px;color:var(--ink-2);">Volta o aplicativo para o início limpo</div></div>
+        <span style="font-weight:700;color:var(--danger);">›</span>
+      </div>
+    </div>
+  `;
+}
+
+function switchMember() {
+  if (state.members.length < 2) return;
+  const idx = state.members.findIndex(x => x.id === state.memberId);
+  const next = state.members[(idx + 1) % state.members.length];
+  state.memberId = next.id;
+  saveState();
+  toast('Perfil: ' + next.name);
+  render();
+}
+
+function setGoal(g) {
+  const m = activeMember();
+  m.goal = g;
+  Object.assign(m, calcMetabolism(m));
+  saveState();
+  toast('Meta ajustada: ' + m.kcal + ' kcal');
+  render();
+}
+
+function saveAiKey() {
+  state.ai.apiKey = (state.ai.apiKey || '').trim();
+  saveState();
+  toast(state.ai.apiKey ? 'Chave de IA salva neste aparelho' : 'Chave removida');
+  render();
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `vero-backup-${todayKey(0)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup baixado');
+}
+
+function handleImportJson(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data || !Array.isArray(data.members)) throw new Error('inválido');
+      state = Object.assign(defaultState(), data);
+      saveState();
+      toast('Backup restaurado!');
+      render();
+    } catch {
+      toast('Arquivo de backup inválido');
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+/* =========================================================
+   BOTTOM SHEETS (CAMERA, MEALS, RECEIPTS, SCALE, PROGRESS)
+   ========================================================= */
+function openSheet(type, skipPhotoPrompt) {
+  ui.sheet = type;
+  ui.aiLoading = false;
+  const m = activeMember();
+
+  if (type === 'meal-photo') {
+    ui.draftMeal = {
+      slot: defaultMealSlot(),
+      exact: false,
+      photoData: null,
+      search: '',
+      customName: '', customG: '150', customKcal: '', customP: '', customF: '', customC: '',
+      showCustom: false,
+      items: []
+    };
+  }
+  if (type === 'receipt') {
+    ui.draftReceipt = {
+      store: '',
+      photoData: null,
+      itemName: '', itemPrice: '', itemUnit: 'kg', itemQty: '1',
+      items: []
+    };
+  }
+  if (type === 'scale-photo') {
+    ui.draftScale = {
+      weight: ui.weightInput || (m ? m.weight.toFixed(1) : ''),
+      note: 'Em jejum',
+      photoData: null
+    };
+  }
+  if (type === 'progress-photo') {
+    ui.draftProgress = {
+      angle: state.evoAngle,
+      note: '',
+      photoData: null
+    };
+  }
+
+  renderSheet();
+  document.getElementById('sheet-backdrop').classList.add('open');
+}
+
+function openProfileForm(memberId) {
+  const existing = memberId ? state.members.find(x => x.id === memberId) : null;
+  ui.profileForm = existing ? {
+    id: existing.id, name: existing.name, sex: existing.sex, age: String(existing.age),
+    height: String(existing.height), weight: String(existing.weight), goalWeight: String(existing.goalWeight),
+    activity: String(existing.activity), goal: existing.goal, diet: existing.diet
+  } : {
+    id: null, name: '', sex: 'F', age: '28', height: '165', weight: '65', goalWeight: '60',
+    activity: '1.375', goal: 'Manter', diet: 'Animal-Based'
+  };
+  ui.sheet = 'profile-form';
+  renderSheet();
+  document.getElementById('sheet-backdrop').classList.add('open');
+}
+
+function openEditMeal(id) {
+  ui.editMealId = id;
+  ui.sheet = 'edit-meal';
+  renderSheet();
+  document.getElementById('sheet-backdrop').classList.add('open');
+}
+
+function openViewPhoto(id) {
+  ui.viewPhotoId = id;
+  ui.sheet = 'view-photo';
+  renderSheet();
+  document.getElementById('sheet-backdrop').classList.add('open');
+}
+
+function openViewWeight(id) {
+  ui.viewWeightId = id;
+  ui.sheet = 'view-weight';
+  renderSheet();
+  document.getElementById('sheet-backdrop').classList.add('open');
+}
+
+function openViewReceipt(id) {
+  ui.viewReceiptId = id;
+  ui.sheet = 'view-receipt';
+  renderSheet();
+  document.getElementById('sheet-backdrop').classList.add('open');
+}
+
+function closeSheet() {
+  ui.sheet = null;
+  ui.aiLoading = false;
+  document.getElementById('sheet-backdrop').classList.remove('open');
+}
+
+function pickPhoto(kind, source) {
+  const id = `file-${kind}-${source}`;
+  const el = document.getElementById(id);
+  if (el) {
+    el.value = '';
+    el.click();
+  }
+}
+
+async function handlePhotoFile(ev, kind) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  try {
+    const dataUrl = await compressImageFile(file);
+    if (kind === 'meal' && ui.draftMeal) ui.draftMeal.photoData = dataUrl;
+    if (kind === 'receipt' && ui.draftReceipt) ui.draftReceipt.photoData = dataUrl;
+    if (kind === 'scale' && ui.draftScale) ui.draftScale.photoData = dataUrl;
+    if (kind === 'progress' && ui.draftProgress) ui.draftProgress.photoData = dataUrl;
+    renderSheet();
+  } catch {
+    toast('Não foi possível ler a imagem');
+  }
+}
+
+async function runAiAnalysis(mode) {
+  let dataUrl = null;
+  if (mode === 'meal') dataUrl = ui.draftMeal?.photoData;
+  if (mode === 'receipt') dataUrl = ui.draftReceipt?.photoData;
+  if (mode === 'scale') dataUrl = ui.draftScale?.photoData;
+  if (!dataUrl) { toast('Escolha uma foto primeiro'); return; }
+
+  ui.aiLoading = true;
+  renderSheet();
+
+  try {
+    const base64 = dataUrl.split(',')[1];
+    const r = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode,
+        imageBase64: base64,
+        mimeType: 'image/jpeg',
+        provider: state.ai.apiKey ? state.ai.provider : undefined,
+        apiKey: state.ai.apiKey || undefined
+      })
+    });
+    const data = await r.json();
+    if (!r.ok || !data.ok) {
+      throw new Error(data.error || 'Falha na análise');
+    }
+    const res = data.result;
+    if (mode === 'meal') {
+      if (res.slot) ui.draftMeal.slot = res.slot;
+      if (Array.isArray(res.items) && res.items.length) {
+        ui.draftMeal.items = res.items.map(it => {
+          const g = Math.max(5, Math.round(Number(it.g) || 100));
+          return {
+            name: String(it.name || 'Alimento'),
+            g,
+            baseG: g,
+            baseKcal: Number(it.kcal) || 0,
+            baseP: Number(it.p) || 0,
+            baseF: Number(it.f) || 0,
+            baseC: Number(it.c) || 0,
+            kcal: Math.round(Number(it.kcal) || 0),
+            p: Math.round(Number(it.p) || 0),
+            f: Math.round(Number(it.f) || 0),
+            c: Math.round(Number(it.c) || 0)
+          };
+        });
+        toast('Refeição estimada pela IA!');
+      } else {
+        toast('Nenhum alimento identificado. Adicione abaixo.');
+      }
+    }
+    if (mode === 'receipt') {
+      if (res.store) ui.draftReceipt.store = res.store;
+      if (Array.isArray(res.items) && res.items.length) {
+        ui.draftReceipt.items = res.items.map(it => ({
+          name: String(it.name || 'Item'),
+          price: Number(it.price) || 0,
+          unit: ['kg','un','cx','pote','L'].includes(it.unit) ? it.unit : 'un',
+          qty: Number(it.qty) || 1
+        }));
+        toast(`${res.items.length} itens extraídos da nota!`);
+      } else {
+        toast('Não foi possível ler os itens. Adicione abaixo.');
+      }
+    }
+    if (mode === 'scale') {
+      if (res.weight !== null && !isNaN(Number(res.weight))) {
+        ui.draftScale.weight = String(Number(res.weight).toFixed(1));
+        toast('Peso lido no visor: ' + fmtKg(res.weight));
+      } else {
+        toast('Não consegui ler o número no visor. Digite abaixo.');
+      }
+    }
+  } catch (err) {
+    toast(err.message || 'Erro ao analisar foto');
+  } finally {
+    ui.aiLoading = false;
+    renderSheet();
+  }
+}
+
+function renderSheet() {
+  const el = document.getElementById('sheet-body');
+  const m = activeMember();
+
+  /* CAMERA MENU */
+  if (ui.sheet === 'menu') {
+    el.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:4px;">Registrar pela câmera</div>
+      <div style="font-size:12.5px;color:var(--ink-2);margin-bottom:12px;">Escolha o que registrar agora</div>
+      <div class="capture-grid">
+        <button class="capture-tile" onclick="openSheet('meal-photo')">
+          <span class="capture-icon" style="background:var(--accent-soft);color:var(--accent);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Refeição</div>
+            <div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">Foto do prato + pesos</div>
+          </div>
+        </button>
+
+        <button class="capture-tile" onclick="openSheet('receipt')">
+          <span class="capture-icon" style="background:var(--carb-bg);color:var(--carb);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h16v18l-2.5-1.5L15 21l-3-1.5L9 21l-2.5-1.5L4 21z"/><path d="M8 8h8M8 12h6"/></svg>
+          </span>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Nota fiscal</div>
+            <div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">Salva preços reais</div>
+          </div>
+        </button>
+
+        <button class="capture-tile" onclick="openSheet('scale-photo')">
+          <span class="capture-icon" style="background:var(--fat-bg);color:var(--fat);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 9h8"/><path d="M12 9v3"/></svg>
+          </span>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Balança</div>
+            <div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">Foto + peso no histórico</div>
+          </div>
+        </button>
+
+        <button class="capture-tile" onclick="openSheet('progress-photo')">
+          <span class="capture-icon" style="background:#EAE6F7;color:#4B368A;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="3.5"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/></svg>
+          </span>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Sua foto</div>
+            <div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">Antes x Agora</div>
+          </div>
+        </button>
+      </div>
+      <button class="btn btn-soft" style="width:100%;" onclick="closeSheet()">Cancelar</button>
+    `;
+    return;
+  }
+
+  /* MEAL LOGGER SHEET */
+  if (ui.sheet === 'meal-photo') {
+    const d = ui.draftMeal;
+    const s = sumMeal(d);
+    const estCost = estimateMealCost(d.items);
+    const q = norm(d.search);
+    const matches = TACO_FOODS.filter(f => !q || norm(f.name).includes(q) || norm(f.cat).includes(q)).slice(0, q ? 12 : 8);
+
+    el.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:18px;font-weight:700;">Registrar refeição</div>
+        <select class="ios-select" style="width:auto;padding:6px 10px;font-size:12.5px;" onchange="ui.draftMeal.slot=this.value">
+          ${['Café da manhã','Almoço','Lanche','Jantar','Ceia'].map(sl => `<option ${d.slot===sl?'selected':''}>${sl}</option>`).join('')}
+        </select>
+      </div>
+
+      ${d.photoData ? `
+        <div class="photo-preview-wrap">
+          <img src="${d.photoData}" alt="Foto da refeição" />
+          <div style="padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#1A1715;">
+            <button class="btn btn-soft btn-sm" style="background:rgba(255,255,255,0.14);color:#FFF;border:none;" onclick="pickPhoto('meal','cam')">Trocar foto</button>
+            ${hasAiReady() ? `
+              <button class="btn btn-primary btn-sm" ${ui.aiLoading?'disabled':''} onclick="runAiAnalysis('meal')">
+                ${ui.aiLoading ? 'Analisando...' : '✨ Estimar com IA'}
+              </button>
+            ` : `<span style="font-size:11px;color:#CFC7BE;">Ative IA em Perfis ou monte abaixo</span>`}
+          </div>
+        </div>
+      ` : `
+        <div class="photo-drop">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Foto da refeição (opcional)</div>
+          <div style="font-size:12px;color:var(--ink-2);margin-bottom:10px;">Salve a foto do prato ou monte direto pelo catálogo</div>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button class="btn btn-primary btn-sm" onclick="pickPhoto('meal','cam')">📷 Abrir câmera</button>
+            <button class="btn btn-soft btn-sm" onclick="pickPhoto('meal','gal')">Galeria</button>
+          </div>
+        </div>
+      `}
+
+      <!-- Added Items -->
+      ${d.items.length ? `
+        <div class="card" style="padding:12px 13px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:13.5px;">${Math.round(s.kcal)} kcal</strong>
+              <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-2);margin-left:6px;">P ${Math.round(s.p)} · G ${Math.round(s.f)} · C ${Math.round(s.c)}</span>
+            </div>
+            <button class="btn ${d.exact ? 'btn-green' : 'btn-soft'} btn-sm" style="padding:4px 9px;" onclick="ui.draftMeal.exact=!ui.draftMeal.exact;renderSheet()">
+              ${d.exact ? '✓ Pesos exatos' : 'Peso estimado'}
+            </button>
+          </div>
+          ${d.items.map((it, idx) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.name)}</div>
+                <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-2);">${Math.round(it.kcal)} kcal · P ${Math.round(it.p)}g</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <input class="ios-input" style="width:70px;padding:5px 7px;text-align:right;font-family:var(--font-mono);font-size:14px;" type="number" inputmode="numeric" value="${Math.round(it.g)}" onchange="updateDraftMealItemG(${idx}, this.value)" />
+                <span style="font-size:11.5px;font-weight:700;color:var(--ink-2);">g</span>
+                <button style="border:none;background:none;color:var(--ink-3);font-size:16px;padding:2px 4px;" onclick="ui.draftMeal.items.splice(${idx},1);renderSheet()">×</button>
+              </div>
+            </div>
+          `).join('')}
+          ${estCost > 0 ? `<div style="font-size:11.5px;color:var(--ok);font-weight:700;margin-top:6px;">Custo estimado pelas suas notas: ${fmtMoney(estCost)}</div>` : ''}
+        </div>
+      ` : ''}
+
+      <!-- TACO Search Picker -->
+      <div class="card" style="padding:12px 13px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+          <strong style="font-size:13px;">Adicionar alimento (Tabela TACO)</strong>
+          <button style="border:none;background:none;color:var(--accent);font-size:12px;font-weight:700;" onclick="ui.draftMeal.showCustom=!ui.draftMeal.showCustom;renderSheet()">
+            ${d.showCustom ? 'Voltar p/ busca' : '+ Alimento livre'}
+          </button>
+        </div>
+
+        ${d.showCustom ? `
+          <input class="ios-input" style="margin-bottom:7px;" placeholder="Nome do alimento" value="${esc(d.customName)}" oninput="ui.draftMeal.customName=this.value" />
+          <div class="form-grid-2" style="margin-bottom:7px;">
+            <input class="ios-input" type="number" inputmode="numeric" placeholder="Gramas (g)" value="${esc(d.customG)}" oninput="ui.draftMeal.customG=this.value" />
+            <input class="ios-input" type="number" inputmode="numeric" placeholder="Calorias (kcal)" value="${esc(d.customKcal)}" oninput="ui.draftMeal.customKcal=this.value" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
+            <input class="ios-input" type="number" inputmode="numeric" placeholder="Prot (g)" value="${esc(d.customP)}" oninput="ui.draftMeal.customP=this.value" />
+            <input class="ios-input" type="number" inputmode="numeric" placeholder="Gord (g)" value="${esc(d.customF)}" oninput="ui.draftMeal.customF=this.value" />
+            <input class="ios-input" type="number" inputmode="numeric" placeholder="Carbo (g)" value="${esc(d.customC)}" oninput="ui.draftMeal.customC=this.value" />
+          </div>
+          <button class="btn btn-dark btn-sm" style="width:100%;" onclick="addCustomFoodToDraft()">Adicionar à refeição</button>
+        ` : `
+          <input class="ios-input" placeholder="Buscar: alcatra, ovo, fígado, banana, mel..." value="${esc(d.search)}" oninput="ui.draftMeal.search=this.value;refreshFoodList()" />
+          <div class="catalog-list" id="taco-catalog-list">
+            ${renderCatalogRows(matches, m)}
+          </div>
+        `}
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-soft" style="flex:1;" onclick="closeSheet()">Cancelar</button>
+        <button class="btn btn-primary" style="flex:1.7;" ${!d.items.length?'disabled':''} onclick="confirmDraftMeal()">
+          ${d.exact ? 'Salvar com peso exato' : 'Salvar refeição'}
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  /* EDIT / VIEW LOGGED MEAL */
+  if (ui.sheet === 'edit-meal') {
+    const ml = state.meals.find(x => x.id === ui.editMealId);
+    if (!ml) return;
+    const img = ml.photoId && photoCache[ml.photoId];
+    el.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div>
+          <div style="font-size:18px;font-weight:700;">${esc(ml.slot)} · ${esc(ml.time)}</div>
+          <div style="font-size:12px;color:var(--ink-2);">Ajustar os gramas ensina sua porção real ao app</div>
+        </div>
+        <button class="btn btn-danger-soft btn-sm" onclick="deleteMeal('${ml.id}')">Excluir</button>
+      </div>
+
+      ${img ? `<div class="photo-preview-wrap"><img src="${img}" alt="Foto da refeição" /></div>` : ''}
+
+      <div class="card">
+        ${ml.items.map((item, idx) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-top:${idx ? '1px solid var(--line)' : 'none'};gap:8px;">
+            <span style="font-weight:600;font-size:13.5px;">${esc(item.name)}</span>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <input class="ios-input" style="width:74px;padding:5px 8px;text-align:right;font-family:var(--font-mono);font-size:14px;" type="number" inputmode="numeric" value="${Math.round(item.g)}" onchange="updateSavedMealGram('${ml.id}', ${idx}, this.value)" />
+              <span style="font-size:12px;color:var(--ink-2);font-weight:700;">g</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="markSavedMealExact('${ml.id}')">Confirmar pesos exatos</button>
+    `;
+    return;
+  }
+
+  /* RECEIPT LOGGER SHEET */
+  if (ui.sheet === 'receipt') {
+    const dr = ui.draftReceipt;
+    const total = dr.items.reduce((sum, i) => sum + ((Number(i.price)||0) * (Number(i.qty)||1)), 0);
+
+    el.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:10px;">Registrar nota fiscal</div>
+
+      ${dr.photoData ? `
+        <div class="photo-preview-wrap">
+          <img src="${dr.photoData}" alt="Foto da nota fiscal" />
+          <div style="padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#1A1715;">
+            <button class="btn btn-soft btn-sm" style="background:rgba(255,255,255,0.14);color:#FFF;border:none;" onclick="pickPhoto('receipt','cam')">Trocar foto</button>
+            ${hasAiReady() ? `
+              <button class="btn btn-primary btn-sm" ${ui.aiLoading?'disabled':''} onclick="runAiAnalysis('receipt')">
+                ${ui.aiLoading ? 'Lendo nota...' : '✨ Ler nota com IA'}
+              </button>
+            ` : `<span style="font-size:11px;color:#CFC7BE;">Ative IA em Perfis ou lance abaixo</span>`}
+          </div>
+        </div>
+      ` : `
+        <div class="photo-drop">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Foto da nota do açougue / mercado</div>
+          <div style="font-size:12px;color:var(--ink-2);margin-bottom:10px;">Guarde o comprovante e salve os preços pagos</div>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button class="btn btn-primary btn-sm" onclick="pickPhoto('receipt','cam')">📷 Fotografar nota</button>
+            <button class="btn btn-soft btn-sm" onclick="pickPhoto('receipt','gal')">Galeria</button>
+          </div>
+        </div>
+      `}
+
+      <div class="card" style="padding:12px 13px;">
+        <div style="margin-bottom:9px;">
+          <label class="field-label">Local (mercado ou açougue)</label>
+          <input class="ios-input" placeholder="Ex.: Açougue Central" value="${esc(dr.store)}" oninput="ui.draftReceipt.store=this.value" />
+        </div>
+
+        <label class="field-label">Adicionar item da nota</label>
+        <input class="ios-input" style="margin-bottom:7px;" placeholder="Alimento (ex.: Alcatra, Ovos caipiras)" value="${esc(dr.itemName)}" oninput="ui.draftReceipt.itemName=this.value" />
+        <div style="display:grid;grid-template-columns:1.2fr 0.9fr 0.8fr;gap:6px;margin-bottom:8px;">
+          <input class="ios-input" type="text" inputmode="decimal" placeholder="R$ preço" value="${esc(dr.itemPrice)}" oninput="ui.draftReceipt.itemPrice=this.value" />
+          <select class="ios-select" onchange="ui.draftReceipt.itemUnit=this.value">
+            ${['kg','un','cx','pote','L'].map(u => `<option value="${u}" ${dr.itemUnit===u?'selected':''}>/${u}</option>`).join('')}
+          </select>
+          <input class="ios-input" type="text" inputmode="decimal" placeholder="Qtd" value="${esc(dr.itemQty)}" oninput="ui.draftReceipt.itemQty=this.value" />
+        </div>
+        <button class="btn btn-dark btn-sm" style="width:100%;" onclick="addReceiptItem()">+ Adicionar item</button>
+      </div>
+
+      ${dr.items.length ? `
+        <div class="list-group">
+          ${dr.items.map((it, idx) => `
+            <div class="list-item" style="padding:10px 13px;">
+              <div>
+                <strong>${esc(it.name)}</strong>
+                <div style="font-size:11.5px;color:var(--ink-2);">${it.qty} ${esc(it.unit)} · ${fmtMoney(it.price)}/${esc(it.unit)}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong style="font-family:var(--font-mono);">${fmtMoney(it.price * it.qty)}</strong>
+                <button style="border:none;background:none;color:var(--ink-3);font-size:17px;" onclick="ui.draftReceipt.items.splice(${idx},1);renderSheet()">×</button>
+              </div>
+            </div>
+          `).join('')}
+          <div class="list-item" style="background:var(--card-soft);padding:10px 13px;">
+            <strong>Total da nota</strong>
+            <strong style="font-family:var(--font-mono);color:var(--accent);">${fmtMoney(total)}</strong>
+          </div>
+        </div>
+      ` : ''}
+
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-soft" style="flex:1;" onclick="closeSheet()">Cancelar</button>
+        <button class="btn btn-primary" style="flex:1.7;" ${!dr.items.length?'disabled':''} onclick="confirmReceipt()">Salvar nota e preços</button>
+      </div>
+    `;
+    return;
+  }
+
+  /* VIEW SAVED RECEIPT */
+  if (ui.sheet === 'view-receipt') {
+    const r = state.receipts.find(x => x.id === ui.viewReceiptId);
+    if (!r) return;
+    const img = r.photoId && photoCache[r.photoId];
+    el.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <div style="font-size:18px;font-weight:700;">${esc(r.store || 'Nota salva')}</div>
+          <div style="font-size:12px;color:var(--ink-2);">${esc(formatShortDate(r.date))} · Total ${fmtMoney(r.total)}</div>
+        </div>
+        <button class="btn btn-danger-soft btn-sm" onclick="deleteReceipt('${r.id}')">Excluir</button>
+      </div>
+      ${img ? `<div class="photo-preview-wrap"><img src="${img}" alt="Foto da nota" /></div>` : ''}
+      <div class="list-group">
+        ${r.items.map(it => `
+          <div class="list-item">
+            <div><strong>${esc(it.name)}</strong><div style="font-size:12px;color:var(--ink-2);">${it.qty} ${esc(it.unit)}</div></div>
+            <strong style="font-family:var(--font-mono);">${fmtMoney(it.price)}/${esc(it.unit)}</strong>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn btn-dark" style="width:100%;" onclick="closeSheet()">Fechar</button>
+    `;
+    return;
+  }
+
+  /* SCALE PHOTO SHEET */
+  if (ui.sheet === 'scale-photo') {
+    const ds = ui.draftScale;
+    el.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:4px;">Foto da balança</div>
+      <div style="font-size:12px;color:var(--ink-2);margin-bottom:10px;">Salve a foto do visor junto com o peso no histórico</div>
+
+      ${ds.photoData ? `
+        <div class="photo-preview-wrap">
+          <img src="${ds.photoData}" alt="Foto da balança" />
+          <div style="padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#1A1715;">
+            <button class="btn btn-soft btn-sm" style="background:rgba(255,255,255,0.14);color:#FFF;border:none;" onclick="pickPhoto('scale','cam')">Trocar foto</button>
+            ${hasAiReady() ? `
+              <button class="btn btn-primary btn-sm" ${ui.aiLoading?'disabled':''} onclick="runAiAnalysis('scale')">
+                ${ui.aiLoading ? 'Lendo visor...' : '✨ Ler visor com IA'}
+              </button>
+            ` : `<span style="font-size:11px;color:#CFC7BE;">Confirme o número abaixo</span>`}
+          </div>
+        </div>
+      ` : `
+        <div class="photo-drop">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">Fotografe o visor da balança</div>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button class="btn btn-primary btn-sm" onclick="pickPhoto('scale','cam')">📷 Abrir câmera</button>
+            <button class="btn btn-soft btn-sm" onclick="pickPhoto('scale','gal')">Galeria</button>
+          </div>
+        </div>
+      `}
+
+      <div class="card" style="padding:12px 13px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <strong style="font-size:13.5px;">Peso no visor</strong>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <input class="ios-input" style="width:100px;padding:7px 9px;text-align:right;font-family:var(--font-mono);" type="text" inputmode="decimal" value="${esc(ds.weight)}" oninput="ui.draftScale.weight=this.value" />
+            <span style="font-size:12.5px;font-weight:700;color:var(--ink-2);">kg</span>
+          </div>
+        </div>
+        <input class="ios-input" style="font-size:14px;font-weight:500;" value="${esc(ds.note)}" oninput="ui.draftScale.note=this.value" placeholder="Observação (ex.: em jejum)" />
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-soft" style="flex:1;" onclick="closeSheet()">Cancelar</button>
+        <button class="btn btn-primary" style="flex:1.7;" onclick="confirmScalePhoto()">Salvar peso e foto</button>
+      </div>
+    `;
+    return;
+  }
+
+  /* VIEW WEIGHT ENTRY / SCALE PHOTO */
+  if (ui.sheet === 'view-weight') {
+    const w = state.weights.find(x => x.id === ui.viewWeightId);
+    if (!w) return;
+    const img = w.scalePhotoId && photoCache[w.scalePhotoId];
+    el.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <div style="font-size:18px;font-weight:700;">${fmtKg(w.num)}</div>
+          <div style="font-size:12px;color:var(--ink-2);">${esc(formatShortDate(w.date))} · ${esc(w.note || 'Pesagem')}</div>
+        </div>
+        <button class="btn btn-danger-soft btn-sm" onclick="deleteWeight('${w.id}')">Excluir</button>
+      </div>
+      ${img ? `
+        <div class="photo-preview-wrap"><img src="${img}" style="max-height:320px;" alt="Foto da balança" /></div>
+      ` : `
+        <div class="card" style="text-align:center;color:var(--ink-2);font-size:13px;">Nenhuma foto da balança anexada neste registro.</div>
+      `}
+      <button class="btn btn-dark" style="width:100%;" onclick="closeSheet()">Fechar</button>
+    `;
+    return;
+  }
+
+  /* PROGRESS PHOTO SHEET */
+  if (ui.sheet === 'progress-photo') {
+    const dp = ui.draftProgress;
+    el.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:4px;">Foto de evolução</div>
+      <div style="font-size:12px;color:var(--ink-2);margin-bottom:10px;">Vinculada ao seu peso atual (${fmtKg(m.weight)}) e salva só no seu aparelho</div>
+
+      ${dp.photoData ? `
+        <div class="photo-preview-wrap">
+          <img src="${dp.photoData}" style="max-height:240px;" alt="Foto de evolução" />
+          <div style="padding:8px 12px;background:#1A1715;display:flex;justify-content:flex-end;">
+            <button class="btn btn-soft btn-sm" style="background:rgba(255,255,255,0.14);color:#FFF;border:none;" onclick="pickPhoto('progress','cam')">Trocar foto</button>
+          </div>
+        </div>
+      ` : `
+        <div class="photo-drop">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">Escolha ou tire sua foto</div>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button class="btn btn-primary btn-sm" onclick="pickPhoto('progress','cam')">📷 Câmera</button>
+            <button class="btn btn-soft btn-sm" onclick="pickPhoto('progress','gal')">Galeria</button>
+          </div>
+        </div>
+      `}
+
+      <div class="card" style="padding:12px 13px;">
+        <label class="field-label">Ângulo</label>
+        <div class="seg" style="margin-bottom:10px;">
+          ${['Frente', 'Perfil', 'Costas'].map(a => `
+            <button class="${dp.angle === a ? 'active' : ''}" onclick="ui.draftProgress.angle='${a}';renderSheet()">${a}</button>
+          `).join('')}
+        </div>
+        <input class="ios-input" style="font-size:14px;font-weight:500;" value="${esc(dp.note)}" oninput="ui.draftProgress.note=this.value" placeholder="Observação opcional (ex.: luz da manhã)" />
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-soft" style="flex:1;" onclick="closeSheet()">Cancelar</button>
+        <button class="btn btn-primary" style="flex:1.7;" ${!dp.photoData?'disabled':''} onclick="confirmProgressPhoto()">Salvar na evolução</button>
+      </div>
+    `;
+    return;
+  }
+
+  /* VIEW PROGRESS PHOTO */
+  if (ui.sheet === 'view-photo') {
+    const ph = state.progressPhotos.find(x => x.id === ui.viewPhotoId);
+    if (!ph) return;
+    const cmpKey = `${m.id}_${ph.angle}`;
+    const pair = state.compareIds[cmpKey] || {};
+    const img = photoCache[ph.photoId];
+    el.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <div style="font-size:18px;font-weight:700;">${esc(ph.angle)} · ${esc(ph.weightLabel)}</div>
+          <div style="font-size:12px;color:var(--ink-2);">${esc(formatShortDate(ph.date))}${ph.note ? ' · ' + esc(ph.note) : ''}</div>
+        </div>
+        <button class="btn btn-danger-soft btn-sm" onclick="deleteProgressPhoto('${ph.id}')">Excluir</button>
+      </div>
+      ${img ? `
+        <div style="max-width:260px;margin:0 auto 12px;">
+          <div class="evo-photo-card" style="cursor:default;">
+            <div class="evo-photo-visual"><img src="${img}" alt="Progresso" /></div>
+            <span class="evo-top-tag">${esc(formatShortDate(ph.date))}</span>
+            <div class="evo-bottom-bar">
+              <div class="evo-weight">${esc(ph.weightLabel)}</div>
+              <div class="evo-date">${esc(ph.angle)}</div>
+            </div>
+          </div>
+        </div>
+      ` : ''}
+      <div style="display:flex;gap:8px;">
+        <button class="btn ${pair.before === ph.id ? 'btn-dark' : 'btn-soft'}" style="flex:1;" onclick="setCompareSlot('${ph.angle}', 'before', '${ph.id}')">
+          ${pair.before === ph.id ? '✓ É o Antes' : 'Usar como Antes'}
+        </button>
+        <button class="btn ${pair.after === ph.id ? 'btn-primary' : 'btn-soft'}" style="flex:1;" onclick="setCompareSlot('${ph.angle}', 'after', '${ph.id}')">
+          ${pair.after === ph.id ? '✓ É o Agora' : 'Usar como Agora'}
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  /* ADD / EDIT PROFILE SHEET */
+  if (ui.sheet === 'profile-form') {
+    const f = ui.profileForm;
+    el.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:18px;font-weight:700;">${f.id ? 'Editar perfil' : 'Novo perfil'}</div>
+        ${f.id && state.members.length > 1 ? `<button class="btn btn-danger-soft btn-sm" onclick="deleteProfile('${f.id}')">Remover</button>` : ''}
+      </div>
+      <div class="card">
+        <div style="margin-bottom:9px;">
+          <label class="field-label">Nome</label>
+          <input class="ios-input" value="${esc(f.name)}" oninput="ui.profileForm.name=this.value" placeholder="Nome" />
+        </div>
+        <div style="margin-bottom:9px;">
+          <label class="field-label">Sexo</label>
+          <div class="seg">
+            <button class="${f.sex==='M'?'active':''}" onclick="ui.profileForm.sex='M';renderSheet()">Masculino</button>
+            <button class="${f.sex==='F'?'active':''}" onclick="ui.profileForm.sex='F';renderSheet()">Feminino</button>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div><label class="field-label">Idade</label><input class="ios-input" type="number" inputmode="numeric" value="${esc(f.age)}" oninput="ui.profileForm.age=this.value" /></div>
+          <div><label class="field-label">Altura (cm)</label><input class="ios-input" type="number" inputmode="numeric" value="${esc(f.height)}" oninput="ui.profileForm.height=this.value" /></div>
+        </div>
+        <div class="form-grid-2">
+          <div><label class="field-label">Peso atual (kg)</label><input class="ios-input" type="text" inputmode="decimal" value="${esc(f.weight)}" oninput="ui.profileForm.weight=this.value" /></div>
+          <div><label class="field-label">Meta (kg)</label><input class="ios-input" type="text" inputmode="decimal" value="${esc(f.goalWeight)}" oninput="ui.profileForm.goalWeight=this.value" /></div>
+        </div>
+        <div style="margin-bottom:9px;">
+          <label class="field-label">Atividade</label>
+          <select class="ios-select" onchange="ui.profileForm.activity=this.value">
+            <option value="1.2" ${f.activity==='1.2'?'selected':''}>Sedentário</option>
+            <option value="1.375" ${f.activity==='1.375'?'selected':''}>Leve (1-3x/sem)</option>
+            <option value="1.55" ${f.activity==='1.55'?'selected':''}>Moderado (3-5x/sem)</option>
+            <option value="1.725" ${f.activity==='1.725'?'selected':''}>Ativo (diário)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Vertente</label>
+          <div class="seg">
+            ${['Animal-Based','Carnívora'].map(d => `<button class="${f.diet===d?'active':''}" onclick="ui.profileForm.diet='${d}';renderSheet()">${d}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-soft" style="flex:1;" onclick="closeSheet()">Cancelar</button>
+        <button class="btn btn-primary" style="flex:1.7;" onclick="saveProfileForm()">Salvar perfil</button>
+      </div>
+    `;
+    return;
+  }
+
+  /* RESET CONFIRM SHEET */
+  if (ui.sheet === 'reset-confirm') {
+    el.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:6px;color:var(--danger);">Zerar todos os dados?</div>
+      <div style="font-size:13px;color:var(--ink-2);margin-bottom:16px;">
+        Isso apaga todos os perfis, refeições, notas, pesagens e fotos salvas neste aparelho. Essa ação não pode ser desfeita.
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-soft" style="flex:1;" onclick="closeSheet()">Cancelar</button>
+        <button class="btn btn-primary" style="flex:1;background:var(--danger);" onclick="confirmResetAll()">Sim, apagar tudo</button>
+      </div>
+    `;
+  }
+}
+
+/* Catalog Helpers */
+function renderCatalogRows(matches, m) {
+  if (!matches.length) {
+    return `<div style="padding:12px;text-align:center;font-size:12px;color:var(--ink-2);">Nada encontrado. Use "+ Alimento livre" acima.</div>`;
+  }
+  return matches.map(f => {
+    const idx = TACO_FOODS.indexOf(f);
+    const lp = getLearnedPortion(m, f.name);
+    const g = lp ? lp.avgG : f.defG;
+    const kcal = Math.round((f.kcal * g) / 100);
+    return `
+      <div class="catalog-item" onclick="addTacoFoodToDraft(${idx})">
+        <div style="min-width:0;">
+          <div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.name)}</div>
+          <div style="font-size:11px;color:var(--ink-2);">${g}g${lp ? ' (seu padrão)' : ''} · ${kcal} kcal · P ${Math.round(f.p*g/100)}g</div>
+        </div>
+        <span style="color:var(--accent);font-weight:800;font-size:16px;">+</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function refreshFoodList() {
+  const list = document.getElementById('taco-catalog-list');
+  if (!list || !ui.draftMeal) return;
+  const q = norm(ui.draftMeal.search);
+  const matches = TACO_FOODS.filter(f => !q || norm(f.name).includes(q) || norm(f.cat).includes(q)).slice(0, q ? 12 : 8);
+  list.innerHTML = renderCatalogRows(matches, activeMember());
+}
+
+function addTacoFoodToDraft(idx) {
+  const f = TACO_FOODS[idx];
+  if (!f || !ui.draftMeal) return;
+  const lp = getLearnedPortion(activeMember(), f.name);
+  const g = lp ? lp.avgG : f.defG;
+  ui.draftMeal.items.push({
+    name: f.name,
+    g,
+    baseG: 100,
+    baseKcal: f.kcal,
+    baseP: f.p,
+    baseF: f.f,
+    baseC: f.c,
+    kcal: Math.round((f.kcal * g) / 100),
+    p: Math.round((f.p * g) / 100),
+    f: Math.round((f.f * g) / 100),
+    c: Math.round((f.c * g) / 100)
+  });
+  ui.draftMeal.search = '';
+  renderSheet();
+}
+
+function addCustomFoodToDraft() {
+  const d = ui.draftMeal;
+  const name = (d.customName || '').trim();
+  const g = Math.max(1, parseFloat(d.customG) || 100);
+  const kcal = Math.max(0, parseFloat(d.customKcal) || 0);
+  const p = Math.max(0, parseFloat(d.customP) || 0);
+  const f = Math.max(0, parseFloat(d.customF) || 0);
+  const c = Math.max(0, parseFloat(d.customC) || 0);
+  if (!name) { toast('Informe o nome do alimento'); return; }
+  d.items.push({
+    name, g, baseG: g, baseKcal: kcal, baseP: p, baseF: f, baseC: c,
+    kcal: Math.round(kcal), p: Math.round(p), f: Math.round(f), c: Math.round(c)
+  });
+  d.customName = ''; d.customKcal = ''; d.customP = ''; d.customF = ''; d.customC = '';
+  d.showCustom = false;
+  renderSheet();
+}
+
+function updateDraftMealItemG(idx, val) {
+  const it = ui.draftMeal.items[idx];
+  if (!it) return;
+  const nextG = Math.max(1, parseFloat(val) || it.g);
+  const ratio = nextG / (it.baseG || 100);
+  it.g = nextG;
+  it.kcal = Math.round(it.baseKcal * ratio);
+  it.p = Math.round(it.baseP * ratio);
+  it.f = Math.round(it.baseF * ratio);
+  it.c = Math.round(it.baseC * ratio);
+  renderSheet();
+}
+
+async function confirmDraftMeal() {
+  const d = ui.draftMeal;
+  if (!d || !d.items.length) return;
+  const m = activeMember();
+  let photoId = null;
+  if (d.photoData) {
+    photoId = 'ph_meal_' + Date.now();
+    await savePhotoDB(photoId, d.photoData);
+  }
+  const cleanItems = d.items.map(i => ({
+    name: i.name, g: i.g, kcal: i.kcal, p: i.p, f: i.f, c: i.c
+  }));
+  if (d.exact) recordLearnedPortions(m, cleanItems);
+  state.meals.unshift({
+    id: 'ml_' + Date.now(),
+    memberId: m.id,
+    date: state.selectedDate,
+    time: nowTimeStr(),
+    slot: d.slot,
+    exact: d.exact,
+    cost: Number(estimateMealCost(cleanItems).toFixed(2)),
+    photoId,
+    items: cleanItems
+  });
+  saveState();
+  closeSheet();
+  state.tab = 'hoje';
+  toast(d.exact ? 'Refeição salva e porções aprendidas' : 'Refeição salva');
+  render();
+}
+
+function updateSavedMealGram(mealId, idx, val) {
+  const ml = state.meals.find(x => x.id === mealId);
+  if (!ml) return;
+  const item = ml.items[idx];
+  const next = Math.max(1, parseFloat(val) || item.g);
+  const ratio = next / (item.g || 1);
+  item.g = next;
+  item.kcal = Math.round(item.kcal * ratio);
+  item.p = Math.round(item.p * ratio);
+  item.f = Math.round(item.f * ratio);
+  item.c = Math.round(item.c * ratio);
+  ml.cost = Number(estimateMealCost(ml.items).toFixed(2));
+}
+
+function markSavedMealExact(mealId) {
+  const ml = state.meals.find(x => x.id === mealId);
+  if (ml) {
+    ml.exact = true;
+    recordLearnedPortions(activeMember(), ml.items);
+    saveState();
+  }
+  closeSheet();
+  toast('Pesos exatos salvos e aprendidos');
+  render();
+}
+
+async function deleteMeal(mealId) {
+  const idx = state.meals.findIndex(x => x.id === mealId);
+  if (idx >= 0) {
+    const ml = state.meals[idx];
+    if (ml.photoId) await deletePhotoDB(ml.photoId);
+    state.meals.splice(idx, 1);
+    saveState();
+  }
+  closeSheet();
+  toast('Refeição removida');
+  render();
+}
+
+/* Receipt Actions */
+function addReceiptItem() {
+  const dr = ui.draftReceipt;
+  const name = (dr.itemName || '').trim();
+  const price = parseFloat(String(dr.itemPrice).replace(',', '.'));
+  const qty = parseFloat(String(dr.itemQty).replace(',', '.')) || 1;
+  if (!name || isNaN(price) || price <= 0) {
+    toast('Informe nome e preço do item');
+    return;
+  }
+  dr.items.push({ name, price, unit: dr.itemUnit, qty });
+  dr.itemName = ''; dr.itemPrice = ''; dr.itemQty = '1';
+  renderSheet();
+}
+
+async function confirmReceipt() {
+  const dr = ui.draftReceipt;
+  if (!dr || !dr.items.length) return;
+  let photoId = null;
+  if (dr.photoData) {
+    photoId = 'ph_rec_' + Date.now();
+    await savePhotoDB(photoId, dr.photoData);
+  }
+  const today = todayKey(0);
+  const total = dr.items.reduce((sum, i) => sum + (i.price * i.qty), 0);
+  state.receipts.unshift({
+    id: 'rec_' + Date.now(),
+    date: today,
+    store: dr.store.trim() || 'Mercado / Açougue',
+    total: Number(total.toFixed(2)),
+    photoId,
+    items: dr.items.map(i => Object.assign({}, i))
+  });
+
+  dr.items.forEach(it => {
+    const key = norm(it.name);
+    const existing = state.prices.find(p => norm(p.name) === key);
+    if (existing) {
+      const pct = existing.price > 0 ? Math.round(((it.price - existing.price) / existing.price) * 100) : 0;
+      existing.price = it.price;
+      existing.unit = it.unit;
+      existing.store = dr.store.trim() || existing.store;
+      existing.date = today;
+      existing.trend = pct === 0 ? '0%' : (pct > 0 ? `+${pct}%` : `${pct}%`);
+      existing.restock = false;
+    } else {
+      state.prices.unshift({
+        id: 'pr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: it.name,
+        store: dr.store.trim() || 'Mercado',
+        price: it.price,
+        unit: it.unit,
+        date: today,
+        trend: 'Novo',
+        restock: false
+      });
+    }
+  });
+
+  saveState();
+  closeSheet();
+  state.tab = 'compras';
+  toast('Nota salva e preços atualizados');
+  render();
+}
+
+async function deleteReceipt(id) {
+  const idx = state.receipts.findIndex(x => x.id === id);
+  if (idx >= 0) {
+    const r = state.receipts[idx];
+    if (r.photoId) await deletePhotoDB(r.photoId);
+    state.receipts.splice(idx, 1);
+    saveState();
+  }
+  closeSheet();
+  toast('Nota removida');
+  render();
+}
+
+/* Scale & Progress Photo Actions */
+async function confirmScalePhoto() {
+  const ds = ui.draftScale;
+  const v = parseFloat(String(ds.weight).replace(',', '.'));
+  if (isNaN(v) || v < 20 || v > 350) {
+    toast('Informe um peso válido');
+    return;
+  }
+  let scalePhotoId = null;
+  if (ds.photoData) {
+    scalePhotoId = 'ph_sc_' + Date.now();
+    await savePhotoDB(scalePhotoId, ds.photoData);
+  }
+  closeSheet();
+  state.tab = 'evolucao';
+  saveQuickWeight({ weight: v, note: ds.note || 'Foto da balança', scalePhotoId });
+}
+
+async function deleteWeight(id) {
+  const idx = state.weights.findIndex(x => x.id === id);
+  if (idx >= 0) {
+    const w = state.weights[idx];
+    if (w.scalePhotoId) await deletePhotoDB(w.scalePhotoId);
+    state.weights.splice(idx, 1);
+    const rem = memberWeights();
+    if (rem.length) {
+      const m = activeMember();
+      m.weight = rem[0].num;
+      Object.assign(m, calcMetabolism(m));
+    }
+    saveState();
+  }
+  closeSheet();
+  toast('Pesagem removida');
+  render();
+}
+
+async function confirmProgressPhoto() {
+  const dp = ui.draftProgress;
+  if (!dp || !dp.photoData) { toast('Escolha uma foto primeiro'); return; }
+  const m = activeMember();
+  const photoId = 'ph_evo_' + Date.now();
+  await savePhotoDB(photoId, dp.photoData);
+
+  const id = 'evo_' + Date.now();
+  state.progressPhotos.push({
+    id,
+    memberId: m.id,
+    date: todayKey(0),
+    weightLabel: fmtKg(m.weight),
+    angle: dp.angle,
+    note: (dp.note || '').trim(),
+    photoId
+  });
+  const cmpKey = `${m.id}_${dp.angle}`;
+  const angleList = memberPhotos(dp.angle);
+  if (!state.compareIds[cmpKey]) {
+    state.compareIds[cmpKey] = { before: angleList[0].id, after: id };
+  } else {
+    state.compareIds[cmpKey].after = id;
+  }
+  state.evoAngle = dp.angle;
+  saveState();
+  closeSheet();
+  state.tab = 'evolucao';
+  toast('Foto salva em Evolução (' + dp.angle + ')');
+  render();
+}
+
+function setCompareSlot(angle, slot, photoId) {
+  const m = activeMember();
+  const cmpKey = `${m.id}_${angle}`;
+  if (!state.compareIds[cmpKey]) state.compareIds[cmpKey] = {};
+  state.compareIds[cmpKey][slot] = photoId;
+  state.evoAngle = angle;
+  saveState();
+  closeSheet();
+  toast(slot === 'before' ? 'Definida como Antes' : 'Definida como Agora');
+  render();
+}
+
+async function deleteProgressPhoto(id) {
+  const idx = state.progressPhotos.findIndex(x => x.id === id);
+  if (idx >= 0) {
+    const ph = state.progressPhotos[idx];
+    if (ph.photoId) await deletePhotoDB(ph.photoId);
+    state.progressPhotos.splice(idx, 1);
+    saveState();
+  }
+  closeSheet();
+  toast('Foto removida');
+  render();
+}
+
+/* Profile Form Actions */
+function saveProfileForm() {
+  const f = ui.profileForm;
+  const name = (f.name || '').trim();
+  if (!name) { toast('Informe o nome'); return; }
+  const weight = parseFloat(String(f.weight).replace(',', '.')) || 75;
+  const goalWeight = parseFloat(String(f.goalWeight).replace(',', '.')) || weight;
+  const age = parseInt(f.age, 10) || 28;
+  const height = parseInt(f.height, 10) || 170;
+  const meta = calcMetabolism({ sex: f.sex, age, weight, height, activity: f.activity, goal: f.goal, diet: f.diet });
+
+  if (f.id) {
+    const m = state.members.find(x => x.id === f.id);
+    if (m) {
+      Object.assign(m, { name, initial: name.charAt(0).toUpperCase(), sex: f.sex, age, height, weight, goalWeight, activity: f.activity, goal: f.goal, diet: f.diet }, meta);
+    }
+  } else {
+    const id = 'm_' + Date.now();
+    state.members.push({
+      id, name, initial: name.charAt(0).toUpperCase(), sex: f.sex, age, height, weight, goalWeight,
+      activity: f.activity, goal: f.goal, diet: f.diet, ...meta, learnedPortions: {}
+    });
+    state.memberId = id;
+    state.weights.push({ id: 'w_' + Date.now(), memberId: id, date: todayKey(0), num: weight, note: 'Peso inicial', scalePhotoId: null });
+  }
+  saveState();
+  closeSheet();
+  toast('Perfil salvo');
+  render();
+}
+
+function deleteProfile(id) {
+  if (state.members.length <= 1) return;
+  state.members = state.members.filter(x => x.id !== id);
+  state.memberId = state.members[0].id;
+  saveState();
+  closeSheet();
+  toast('Perfil removido');
+  render();
+}
+
+async function confirmResetAll() {
+  await clearAllPhotosDB();
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  closeSheet();
+  toast('Dados zerados');
+  render();
+}
+
+/* =========================================================
+   NAVIGATION & RENDER LOOP
+   ========================================================= */
+function go(tab) {
+  state.tab = tab;
+  saveState();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  render();
+}
+
+function renderDock() {
+  document.getElementById('dock').innerHTML = TABS.map(t => `
+    <button class="dock-tab ${state.tab === t.id ? 'active' : ''}" onclick="go('${t.id}')">
+      ${t.icon}
+      <span>${t.label}</span>
+    </button>
+  `).join('');
+}
+
+function render() {
+  const root = document.getElementById('app-root');
+  const dockWrap = document.getElementById('dock-wrap');
+
+  if (!state.members.length) {
+    dockWrap.style.display = 'none';
+    root.innerHTML = renderOnboarding();
+    return;
+  }
+
+  dockWrap.style.display = 'flex';
+  renderDock();
+
+  let html = '';
+  if (state.tab === 'hoje') html = renderHoje();
+  if (state.tab === 'compras') html = renderCompras();
+  if (state.tab === 'evolucao') html = renderEvolucao();
+  if (state.tab === 'perfis') html = renderPerfis();
+
+  root.innerHTML = `<div class="screen-scroll">${html}</div>`;
+}
+
+/* Boot */
+(async function init() {
+  render();
+  await hydratePhotosDB();
+  render();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+  fetch('/api/analyze').then(r => r.json()).then(d => {
+    if (d && d.serverConfigured) {
+      serverAiAvailable = true;
+      serverAiProvider = d.provider;
+      render();
+    }
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>
