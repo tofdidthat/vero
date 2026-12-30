@@ -287,6 +287,41 @@
   }
   .seg button.active { background: #FFFFFF; color: var(--ink); }
 
+  /* Week View */
+  .week-chart { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
+  .week-col {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .week-col:disabled { cursor: default; opacity: 0.45; }
+  .week-plot { width: 100%; height: 110px; display: flex; align-items: flex-end; justify-content: center; }
+  .week-bar { width: 72%; max-width: 30px; background: #CFC5B9; border-radius: 7px 7px 3px 3px; transition: height 0.25s ease; }
+  .week-bar.over { background: #C2740A; }
+  .week-bar.today { background: var(--accent); }
+  .week-kcal { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--ink-2); height: 14px; }
+  .week-day { font-size: 11px; font-weight: 700; color: var(--ink-2); }
+  .week-day.today { color: var(--accent); }
+  .week-goal { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--ink-3); pointer-events: none; }
+  .demo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--fat-bg);
+    border: 1px solid #EBD3A6;
+    border-radius: 14px;
+    padding: 8px 10px 8px 13px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--fat);
+  }
+
   /* Lists & Rows */
   .meal-row {
     background: var(--card);
@@ -716,7 +751,7 @@
 
 <script>
 /* =========================================================
-   VERO — PRODUCTION PWA (ZERO DUMMY DATA)
+   VERO — PRODUCTION PWA (starts empty, example meals are opt-in)
    Persistence: localStorage (structured data) + IndexedDB (compressed photos)
    ========================================================= */
 
@@ -924,6 +959,18 @@ function todayKey(offsetDays = 0) {
   return `${y}-${m}-${day}`;
 }
 
+function addDays(dateKey, delta) {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + delta);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+/* Weeks run Monday to Sunday */
+function startOfWeek(dateKey) {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return addDays(dateKey, -((new Date(y, m - 1, d).getDay() + 6) % 7));
+}
+
 function formatDateHeading(dateKey) {
   if (dateKey === todayKey(0)) {
     const d = new Date();
@@ -1017,7 +1064,7 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
-    return Object.assign(defaultState(), parsed);
+    return Object.assign(defaultState(), parsed, { tab: 'hoje', selectedDate: todayKey(0) });
   } catch (e) {
     return defaultState();
   }
@@ -1037,6 +1084,11 @@ function saveState() {
 
 /* Transient UI drafts (not persisted) */
 const ui = {
+  hojeView: 'dia',
+  weekStart: startOfWeek(todayKey(0)),
+  currentDay: todayKey(0),
+  hiddenAt: 0,
+  backToToday: false,
   sheet: null,
   aiLoading: false,
   weightInput: '',
@@ -1308,10 +1360,295 @@ function completeOnboarding() {
 /* =========================================================
    TAB 1: HOJE
    ========================================================= */
+function goToToday() {
+  ui.currentDay = todayKey(0);
+  ui.backToToday = false;
+  ui.hojeView = 'dia';
+  ui.weekStart = startOfWeek(ui.currentDay);
+  state.selectedDate = ui.currentDay;
+  render();
+}
+
+/* The app can stay open for days in the background, so go back to today when
+   the day changes, or when the user returns after a while. An open sheet means
+   the user is in the middle of something: wait until it closes. */
+const RETURN_TO_TODAY_MS = 10 * 60 * 1000;
+function checkCurrentDay() {
+  if (document.hidden) return;
+  if (ui.hiddenAt && Date.now() - ui.hiddenAt > RETURN_TO_TODAY_MS) ui.backToToday = true;
+  ui.hiddenAt = 0;
+  if (ui.sheet) return;
+  if (ui.currentDay !== todayKey(0) || ui.backToToday) goToToday();
+}
+
+function setHojeView(view) {
+  ui.hojeView = view;
+  if (view === 'semana') {
+    ui.weekStart = startOfWeek(state.selectedDate);
+    state.selectedDate = todayKey(0); // a meal added from the week view belongs to today
+  }
+  render();
+}
+
+function shiftWeek(delta) {
+  const next = addDays(ui.weekStart, delta * 7);
+  if (next > todayKey(0)) return;
+  ui.weekStart = next;
+  render();
+}
+
+function openDay(dateKey) {
+  state.selectedDate = dateKey;
+  ui.hojeView = 'dia';
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  render();
+}
+
+function sumMeals(meals) {
+  return meals.reduce((acc, ml) => {
+    const s = sumMeal(ml);
+    acc.kcal += s.kcal; acc.p += s.p; acc.f += s.f; acc.c += s.c; acc.cost += (Number(ml.cost) || 0);
+    return acc;
+  }, { kcal: 0, p: 0, f: 0, c: 0, cost: 0 });
+}
+
+/* Daily average of a week. Today is still in progress, so it only counts
+   when it is the only day with meals. */
+function weekSummary(weekStart) {
+  const today = todayKey(0);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(weekStart, i);
+    const meals = memberMeals(date);
+    return { date, count: meals.length, future: date > today, isToday: date === today, ...sumMeals(meals) };
+  });
+  const logged = days.filter(d => d.count);
+  const finished = logged.filter(d => !d.isToday);
+  const base = finished.length ? finished : logged;
+  const avg = key => base.length ? base.reduce((a, d) => a + d[key], 0) / base.length : 0;
+  return {
+    days, logged, base,
+    skipsToday: finished.length > 0 && finished.length < logged.length,
+    kcal: avg('kcal'), p: avg('p'), f: avg('f'), c: avg('c'),
+    cost: logged.reduce((a, d) => a + d.cost, 0)
+  };
+}
+
+function renderViewSwitch() {
+  return `
+    <div class="seg" style="margin-bottom:12px;">
+      <button class="${ui.hojeView === 'dia' ? 'active' : ''}" onclick="setHojeView('dia')">Dia</button>
+      <button class="${ui.hojeView === 'semana' ? 'active' : ''}" onclick="setHojeView('semana')">Semana</button>
+    </div>
+    ${hasDemoMeals() ? `
+      <div class="demo-bar">
+        <span>Mostrando refeições de exemplo</span>
+        <button class="btn btn-soft btn-sm" onclick="removeDemoMeals()">Remover</button>
+      </div>
+    ` : ''}
+  `;
+}
+
+function renderAvatarBtn(m) {
+  return `
+    <button class="avatar-btn" onclick="${state.members.length > 1 ? 'switchMember()' : "go('perfis')"}">
+      <span class="avatar-circle">${esc(m.initial)}</span>
+      <span>${esc(m.name)}</span>
+    </button>
+  `;
+}
+
+function renderMacroGrid(m, t) {
+  const pct = (val, goal) => goal ? Math.min(100, Math.round((val / goal) * 100)) : 0;
+  const col = (label, color, fill, val, goal) => `
+    <div class="macro-col">
+      <div class="macro-lbl"><span style="color:var(${color});">${label}</span><span class="macro-num">${Math.round(val)}/${goal}g</span></div>
+      <div class="track"><div class="${fill}" style="width:${pct(val, goal)}%"></div></div>
+    </div>`;
+  return `
+    <div class="macro-grid">
+      ${col('Prot', '--prot', 'fill-p', t.p, m.p)}
+      ${col('Gord', '--fat', 'fill-g', t.f, m.g)}
+      ${col('Carbo', '--carb', 'fill-c', t.c, m.c)}
+    </div>
+  `;
+}
+
+function renderSemana() {
+  const m = activeMember();
+  const w = weekSummary(ui.weekStart);
+  const prev = weekSummary(addDays(ui.weekStart, -7));
+  const isThisWeek = ui.weekStart === startOfWeek(todayKey(0));
+  const range = `${formatShortDate(ui.weekStart)} a ${formatShortDate(addDays(ui.weekStart, 6))}`;
+  const names = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  const PLOT = 110;
+  const top = Math.max(m.kcal * 1.15, ...w.days.map(d => d.kcal)) || 1;
+  const diff = Math.round(w.kcal - prev.kcal);
+
+  return `
+    <div class="ios-header">
+      <div>
+        <div class="ios-date">
+          <button class="date-nav-btn" onclick="shiftWeek(-1)" aria-label="Semana anterior">‹</button>
+          <span>${range}</span>
+          ${!isThisWeek ? `<button class="date-nav-btn" onclick="shiftWeek(1)" aria-label="Próxima semana">›</button>` : ''}
+        </div>
+        <h1 class="ios-title">${isThisWeek ? 'Esta semana' : 'Semana'}</h1>
+      </div>
+      ${renderAvatarBtn(m)}
+    </div>
+
+    ${renderViewSwitch()}
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--ink-2);">Média por dia</div>
+          <div style="font-size:26px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;">
+            ${Math.round(w.kcal).toLocaleString('pt-BR')} <span style="font-size:13.5px;font-weight:600;color:var(--ink-2);">/ ${m.kcal.toLocaleString('pt-BR')} kcal</span>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;font-weight:600;color:var(--ink-2);">Custo na semana</div>
+          <div style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:${w.cost > 0 ? 'var(--ok)' : 'var(--ink-3)'};">${fmtMoney(w.cost)}</div>
+        </div>
+      </div>
+      ${w.logged.length ? `
+        <div style="font-size:12px;color:var(--ink-2);margin-top:5px;">
+          ${w.base.length} ${w.base.length === 1 ? 'dia registrado' : 'dias registrados'}${w.skipsToday ? ', sem contar hoje' : ''}${prev.logged.length ? ` · ${diff === 0 ? 'igual à' : `${Math.abs(diff).toLocaleString('pt-BR')} kcal ${diff > 0 ? 'acima' : 'abaixo'} da`} semana anterior` : ''}
+        </div>
+      ` : ''}
+
+      <div class="week-chart">
+        <div class="week-goal" style="top:${Math.round(19 + PLOT - (m.kcal / top) * PLOT)}px;"></div>
+        ${w.days.map((d, i) => `
+          <button class="week-col" ${d.future ? 'disabled' : ''} onclick="openDay('${d.date}')" aria-label="${names[i]} ${formatShortDate(d.date)}, ${Math.round(d.kcal)} kcal">
+            <span class="week-kcal">${d.count ? Math.round(d.kcal) : ''}</span>
+            <span class="week-plot"><span class="week-bar ${d.isToday ? 'today' : (d.kcal > m.kcal * 1.1 ? 'over' : '')}" style="height:${d.count ? Math.max(4, Math.round((d.kcal / top) * PLOT)) : 0}px;"></span></span>
+            <span class="week-day ${d.isToday ? 'today' : ''}">${names[i]}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div style="font-size:11px;color:var(--ink-3);margin:8px 0 2px;">Linha tracejada: sua meta de ${m.kcal.toLocaleString('pt-BR')} kcal. Laranja: mais de 10% acima. Toque num dia para abrir.</div>
+
+      ${renderMacroGrid(m, w)}
+    </div>
+
+    <div class="section-label"><span>Dia a dia</span><span>${w.logged.length} de 7</span></div>
+    ${w.logged.length ? `
+      <div class="list-group">
+        ${w.days.map((d, i) => ({ d, name: names[i] })).filter(x => !x.d.future).reverse().map(({ d, name }) => `
+          <div class="list-item clickable" onclick="openDay('${d.date}')">
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:14px;">${d.isToday ? 'Hoje' : name} · ${formatShortDate(d.date)}</div>
+              <div style="font-size:12px;color:var(--ink-2);">${d.count ? `${d.count} ${d.count === 1 ? 'refeição' : 'refeições'}${d.cost > 0 ? ' · ' + fmtMoney(d.cost) : ''}` : 'Nada registrado'}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;font-family:var(--font-mono);font-weight:700;">
+              ${d.count ? `
+                <div style="font-size:13.5px;">${Math.round(d.kcal).toLocaleString('pt-BR')} kcal</div>
+                <div style="font-size:11px;"><span style="color:var(--prot);">P ${Math.round(d.p)}</span> · <span style="color:var(--fat);">G ${Math.round(d.f)}</span> · <span style="color:var(--carb);">C ${Math.round(d.c)}</span></div>
+              ` : '<span style="color:var(--ink-3);">›</span>'}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : `
+      <div class="empty-box">
+        <div class="empty-title">Nada registrado nesta semana</div>
+        <div class="empty-sub">Registre suas refeições no Dia, ou veja como a semana fica com refeições de exemplo.</div>
+        ${!hasDemoMeals() ? `<button class="btn btn-soft btn-sm" onclick="addDemoMeals()">Ver com exemplos</button>` : ''}
+      </div>
+    `}
+  `;
+}
+
+/* =========================================================
+   EXAMPLE MEALS (opt-in, marked with demo: true, removable)
+   ========================================================= */
+const DEMO_DAYS = 21;
+const DEMO_VARIATION = [0.98, 1.05, 0.91, 1.02, 0.96, 1.17, 0.88];
+const DEMO_PRICE_KG = { 'Carnes': 52, 'Miúdos': 22, 'Suínos': 28, 'Aves': 22, 'Peixes': 60, 'Ovos': 18, 'Gorduras': 45, 'Laticínios': 24, 'Frutas & Mel': 9, 'Outros': 30 };
+const DEMO_MENU = [
+  [['08:10', 'Café da manhã', true, [['Ovo caipira', 150], ['Banana prata', 100]]],
+   ['12:35', 'Almoço', true, [['Contrafilé bovino', 200], ['Abacaxi pérola', 150]]],
+   ['16:20', 'Lanche', false, [['Iogurte natural', 170], ['Morango', 150], ['Mel silvestre', 20]]],
+   ['20:05', 'Jantar', false, [['Fraldinha', 180], ['Queijo coalho', 60], ['Manteiga integral', 15]]]],
+  [['07:50', 'Café da manhã', true, [['Ovo caipira', 150], ['Queijo minas', 40], ['Mamão papaia', 200]]],
+   ['12:50', 'Almoço', false, [['Costela bovina', 180], ['Laranja pera', 150]]],
+   ['16:40', 'Lanche', false, [['Kefir', 200], ['Banana nanica', 100], ['Mel silvestre', 15]]],
+   ['20:20', 'Jantar', true, [['Tilápia', 200], ['Manteiga Ghee', 20], ['Abacate', 100]]]],
+  [['08:30', 'Café da manhã', false, [['Ovo caipira', 100], ['Bacon artesanal', 40], ['Maçã fuji', 130]]],
+   ['13:00', 'Almoço', true, [['Carne moída', 220], ['Queijo muçarela', 40], ['Manga palmer', 180]]],
+   ['20:00', 'Jantar', false, [['Coxa e sobrecoxa', 220], ['Manteiga integral', 20], ['Melancia', 250]]]],
+  [['08:00', 'Café da manhã', true, [['Ovo caipira', 150], ['Tâmara seca', 40]]],
+   ['12:30', 'Almoço', true, [['Picanha', 200], ['Abacaxi pérola', 180]]],
+   ['17:00', 'Lanche', false, [['Queijo parmesão', 30], ['Água de coco', 300]]],
+   ['20:30', 'Jantar', false, [['Salmão', 180], ['Abacate', 120], ['Mel silvestre', 15]]]],
+  [['07:45', 'Café da manhã', true, [['Iogurte natural', 200], ['Banana prata', 120], ['Mel silvestre', 20]]],
+   ['12:40', 'Almoço', false, [['Fígado bovino', 100], ['Alcatra', 150], ['Manteiga integral', 20]]],
+   ['20:10', 'Jantar', true, [['Bisteca suína', 200], ['Ovo caipira', 100], ['Manga palmer', 150]]]],
+  [['09:30', 'Café da manhã', false, [['Ovo caipira', 200], ['Queijo coalho', 60], ['Mamão papaia', 180]]],
+   ['14:00', 'Almoço', false, [['Costela bovina', 200], ['Coração de frango', 80], ['Melancia', 300]]],
+   ['21:00', 'Jantar', false, [['Cupim bovino', 150], ['Banana prata', 120]]]],
+  [['09:50', 'Café da manhã', false, [['Ovo caipira', 150], ['Bacon artesanal', 30], ['Laranja pera', 200]]],
+   ['13:40', 'Almoço', true, [['Maminha', 220], ['Manteiga Ghee', 20], ['Abacaxi pérola', 150]]],
+   ['19:40', 'Jantar', false, [['Caldo de ossos', 250], ['Acém bovino', 180], ['Tâmara seca', 40]]]]
+];
+
+function hasDemoMeals() {
+  return memberMeals().some(ml => ml.demo);
+}
+
+function addDemoMeals() {
+  const m = activeMember();
+  if (!m || hasDemoMeals()) return;
+  const now = nowTimeStr();
+  const added = [];
+  for (let back = 0; back < DEMO_DAYS; back++) {
+    const date = todayKey(-back);
+    if (memberMeals(date).length) continue; // never mix with a day the user filled in
+    const [y, mo, d] = date.split('-').map(Number);
+    const weekday = (new Date(y, mo - 1, d).getDay() + 6) % 7;
+    const menu = DEMO_MENU[(weekday + Math.floor(back / 7) * 2) % 7].map(([time, slot, exact, foods]) => ({
+      time, slot, exact,
+      foods: foods.map(([name, g]) => ({ food: TACO_FOODS.find(f => f.name.startsWith(name)), g }))
+    }));
+    const base = menu.reduce((a, ml) => a + ml.foods.reduce((b, x) => b + x.food.kcal * x.g / 100, 0), 0);
+    const scale = (m.kcal * DEMO_VARIATION[(weekday * 3 + Math.floor(back / 7)) % 7]) / base;
+    menu
+      .filter((ml, i) => back > 0 || i < 2 || ml.time <= now) // today: only what would have been eaten by now
+      .reverse()
+      .forEach(ml => {
+        let cost = 0;
+        const items = ml.foods.map(({ food, g }) => {
+          const step = food.cat === 'Ovos' ? 50 : 5;
+          const grams = Math.max(step, Math.round((g * scale) / step) * step);
+          const r = grams / 100;
+          cost += (DEMO_PRICE_KG[food.cat] || 0) * grams / 1000;
+          return { name: food.name, g: grams, kcal: Math.round(food.kcal * r), p: Math.round(food.p * r), f: Math.round(food.f * r), c: Math.round(food.c * r) };
+        });
+        added.push({
+          id: `ml_demo_${m.id}_${date}_${ml.time.replace(':', '')}`,
+          memberId: m.id, date, time: ml.time, slot: ml.slot, exact: ml.exact,
+          cost: Number(cost.toFixed(2)), photoId: null, items, demo: true
+        });
+      });
+  }
+  state.meals = state.meals.concat(added);
+  saveState();
+  toast(`${added.length} refeições de exemplo adicionadas`);
+  render();
+}
+
+function removeDemoMeals() {
+  const id = activeMember().id;
+  state.meals = state.meals.filter(ml => !(ml.demo && ml.memberId === id));
+  saveState();
+  toast('Exemplos removidos');
+  render();
+}
+
 function shiftDate(delta) {
-  const [y, m, d] = state.selectedDate.split('-').map(Number);
-  const dt = new Date(y, m - 1, d + delta);
-  const next = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+  const next = addDays(state.selectedDate, delta);
   if (next > todayKey(0)) return;
   state.selectedDate = next;
   render();
@@ -1320,7 +1657,9 @@ function shiftDate(delta) {
 function getQuickRepeatCandidate() {
   const m = activeMember();
   if (!m) return null;
-  const all = state.meals.filter(ml => ml.memberId === m.id);
+  const own = memberMeals();
+  const real = own.filter(ml => !ml.demo);
+  const all = real.length ? real : own;
   if (!all.length) return null;
 
   const counts = {};
@@ -1334,18 +1673,11 @@ function getQuickRepeatCandidate() {
 }
 
 function renderHoje() {
+  if (ui.hojeView === 'semana') return renderSemana();
   const m = activeMember();
   const dayMeals = memberMeals(state.selectedDate);
-  const totals = dayMeals.reduce((acc, ml) => {
-    const s = sumMeal(ml);
-    acc.kcal += s.kcal; acc.p += s.p; acc.f += s.f; acc.c += s.c; acc.cost += (Number(ml.cost) || 0);
-    return acc;
-  }, { kcal: 0, p: 0, f: 0, c: 0, cost: 0 });
-
+  const totals = sumMeals(dayMeals);
   const pctK = m.kcal ? Math.min(100, Math.round((totals.kcal / m.kcal) * 100)) : 0;
-  const pctP = m.p ? Math.min(100, Math.round((totals.p / m.p) * 100)) : 0;
-  const pctG = m.g ? Math.min(100, Math.round((totals.f / m.g) * 100)) : 0;
-  const pctC = m.c ? Math.min(100, Math.round((totals.c / m.c) * 100)) : 0;
 
   const isToday = state.selectedDate === todayKey(0);
   const repeatCand = getQuickRepeatCandidate();
@@ -1356,15 +1688,15 @@ function renderHoje() {
         <div class="ios-date">
           <button class="date-nav-btn" onclick="shiftDate(-1)" aria-label="Dia anterior">‹</button>
           <span>${esc(formatDateHeading(state.selectedDate))}</span>
-          ${!isToday ? `<button class="date-nav-btn" onclick="shiftDate(1)" aria-label="Próximo dia">›</button>` : ''}
+          ${!isToday ? `<button class="date-nav-btn" onclick="shiftDate(1)" aria-label="Próximo dia">›</button>
+            <button class="date-nav-btn" style="width:auto;padding:0 9px;font-size:11px;" onclick="goToToday()">Hoje</button>` : ''}
         </div>
         <h1 class="ios-title">${isToday ? 'Hoje' : esc(formatShortDate(state.selectedDate))}</h1>
       </div>
-      <button class="avatar-btn" onclick="${state.members.length > 1 ? 'switchMember()' : "go('perfis')"}">
-        <span class="avatar-circle">${esc(m.initial)}</span>
-        <span>${esc(m.name)}</span>
-      </button>
+      ${renderAvatarBtn(m)}
     </div>
+
+    ${renderViewSwitch()}
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px;">
@@ -1382,20 +1714,7 @@ function renderHoje() {
 
       <div class="track"><div class="fill-ink" style="width:${pctK}%"></div></div>
 
-      <div class="macro-grid">
-        <div class="macro-col">
-          <div class="macro-lbl"><span style="color:var(--prot);">Prot</span><span class="macro-num">${Math.round(totals.p)}/${m.p}g</span></div>
-          <div class="track"><div class="fill-p" style="width:${pctP}%"></div></div>
-        </div>
-        <div class="macro-col">
-          <div class="macro-lbl"><span style="color:var(--fat);">Gord</span><span class="macro-num">${Math.round(totals.f)}/${m.g}g</span></div>
-          <div class="track"><div class="fill-g" style="width:${pctG}%"></div></div>
-        </div>
-        <div class="macro-col">
-          <div class="macro-lbl"><span style="color:var(--carb);">Carbo</span><span class="macro-num">${Math.round(totals.c)}/${m.c}g</span></div>
-          <div class="track"><div class="fill-c" style="width:${pctC}%"></div></div>
-        </div>
-      </div>
+      ${renderMacroGrid(m, totals)}
     </div>
 
     ${repeatCand ? (() => {
@@ -1431,6 +1750,7 @@ function renderHoje() {
           <button class="btn btn-primary btn-sm" onclick="openSheet('meal-photo')">📷 Foto do prato</button>
           <button class="btn btn-soft btn-sm" onclick="openSheet('meal-photo', true)">+ Sem foto</button>
         </div>
+        ${!hasDemoMeals() ? `<button class="btn btn-sm" style="background:none;color:var(--accent);margin-top:8px;" onclick="addDemoMeals()">Ver com refeições de exemplo</button>` : ''}
       </div>
     ` : dayMeals.map(ml => {
       const s = sumMeal(ml);
@@ -1442,7 +1762,7 @@ function renderHoje() {
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
               <div style="display:flex;align-items:center;gap:6px;min-width:0;">
                 <strong style="font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ml.slot)}</strong>
-                <span style="font-size:12px;color:var(--ink-3);">${esc(ml.time)}</span>
+                <span style="font-size:12px;color:var(--ink-3);">${esc(ml.time)}${ml.demo ? ' · exemplo' : ''}</span>
               </div>
               <span class="pill ${ml.exact ? 'pill-exact' : 'pill-est'}">
                 ${ml.exact ? '✓ Peso exato' : 'Estimado · Ajustar'}
@@ -1993,6 +2313,10 @@ function renderPerfis() {
         <div><div style="font-weight:700;">Importar backup (JSON)</div><div style="font-size:12px;color:var(--ink-2);">Restaura um arquivo salvo antes</div></div>
         <span style="font-weight:700;color:var(--accent);">Abrir ›</span>
       </div>
+      <div class="list-item clickable" onclick="${hasDemoMeals() ? 'removeDemoMeals()' : 'addDemoMeals()'}">
+        <div><div style="font-weight:700;">Refeições de exemplo</div><div style="font-size:12px;color:var(--ink-2);">Preenche 3 semanas para ver como o app fica. Não mexe nos dias que você registrou</div></div>
+        <span style="font-weight:700;color:var(--accent);flex-shrink:0;">${hasDemoMeals() ? 'Remover' : 'Adicionar'} ›</span>
+      </div>
       <div class="list-item clickable" onclick="openSheet('reset-confirm')">
         <div><div style="font-weight:700;color:var(--danger);">Zerar todos os dados</div><div style="font-size:12px;color:var(--ink-2);">Volta o aplicativo para o início limpo</div></div>
         <span style="font-weight:700;color:var(--danger);">›</span>
@@ -2046,7 +2370,7 @@ function handleImportJson(ev) {
     try {
       const data = JSON.parse(e.target.result);
       if (!data || !Array.isArray(data.members)) throw new Error('inválido');
-      state = Object.assign(defaultState(), data);
+      state = Object.assign(defaultState(), data, { selectedDate: todayKey(0) });
       saveState();
       toast('Backup restaurado!');
       render();
@@ -2920,7 +3244,7 @@ function markSavedMealExact(mealId) {
   const ml = state.meals.find(x => x.id === mealId);
   if (ml) {
     ml.exact = true;
-    recordLearnedPortions(activeMember(), ml.items);
+    if (!ml.demo) recordLearnedPortions(activeMember(), ml.items);
     saveState();
   }
   closeSheet();
@@ -3208,6 +3532,17 @@ function render() {
 /* Boot */
 (async function init() {
   render();
+  // Link with ?exemplos=1 fills in the example meals
+  if (new URLSearchParams(location.search).has('exemplos') && state.members.length) {
+    history.replaceState(null, '', location.pathname);
+    addDemoMeals();
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) ui.hiddenAt = Date.now();
+    else checkCurrentDay();
+  });
+  window.addEventListener('pageshow', checkCurrentDay);
+  setInterval(checkCurrentDay, 30000);
   await hydratePhotosDB();
   render();
   if ('serviceWorker' in navigator) {
